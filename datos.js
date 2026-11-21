@@ -1,9 +1,14 @@
 // Datos del negocio y de la carta.
 // Para adaptar el sitio a otro cliente se cambia solo este archivo.
+//
+// Cada producto admite una foto opcional con la clave "imagen", por ejemplo:
+//   imagen: "docs/productos/espresso.jpg"
+// Si no se indica, la tarjeta muestra el glifo de su categoría. Las imágenes
+// deben ser cuadradas y de al menos 200 × 200 píxeles.
 
 window.DATOS = {
   negocio: {
-    nombre: "Cafetería El Rincón",
+    nombre: "Cafetería",
     telefono: "+53 5 000 0000",
     whatsapp: "5350000000",
     direccion: "22.714272, -83.054655, San Cristóbal, Artemisa",

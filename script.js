@@ -1,4 +1,4 @@
-// Lógica del sitio: carta interactiva, carrito y pedido por WhatsApp.
+// Lógica del sitio: carta, carrito, paneles, tema y horario.
 (function () {
   "use strict";
 
@@ -8,6 +8,13 @@
   var CLAVE_CARRITO = "rincon.carrito.v1";
   var CLAVE_TEMA = "rincon.tema";
 
+  var GLIFOS = {
+    cafes: "#glifo-cafes",
+    desayunos: "#glifo-desayunos",
+    meriendas: "#glifo-meriendas",
+    frias: "#glifo-frias",
+  };
+
   var elementos = {
     filtros: document.getElementById("filtros"),
     busqueda: document.getElementById("busqueda"),
@@ -16,9 +23,8 @@
 
     botonCarrito: document.getElementById("boton-carrito"),
     contador: document.getElementById("contador-carrito"),
-    panel: document.getElementById("carrito-panel"),
-    velo: document.getElementById("velo"),
-    cerrar: document.getElementById("cerrar-carrito"),
+    masUno: document.getElementById("mas-uno"),
+    panelCarrito: document.getElementById("carrito-panel"),
     items: document.getElementById("carrito-items"),
     carritoVacio: document.getElementById("carrito-vacio"),
     subtotal: document.getElementById("subtotal"),
@@ -30,26 +36,44 @@
     copiar: document.getElementById("copiar-pedido"),
 
     botonMenu: document.getElementById("boton-menu"),
-    navegacion: document.getElementById("navegacion"),
+    panelMenu: document.getElementById("panel-menu"),
+    panelInfo: document.getElementById("panel-info"),
+    velo: document.getElementById("velo"),
 
     botonTema: document.getElementById("boton-tema"),
-    iconoTema: document.getElementById("icono-tema"),
 
-    avisos: document.getElementById("avisos"),
-    anio: document.getElementById("anio"),
+    estadoCabecera: document.getElementById("estado-cabecera"),
+    estadoTexto: document.getElementById("estado-texto"),
     estadoHorario: document.getElementById("estado-horario"),
-    botonEncargo: document.getElementById("boton-encargo"),
+
+    enlaceMapa: document.getElementById("enlace-mapa"),
+    enlaceTelefono: document.getElementById("enlace-telefono"),
+
+    anuncio: document.getElementById("anuncio"),
+    anio: document.getElementById("anio"),
   };
 
   var estado = {
     carrito: [],          // [{ id: "espresso", cantidad: 2 }]
     filtro: "todos",
     busqueda: "",
-    ultimoFoco: null,
+    panel: null,          // "menu" | "info" | "carrito"
   };
 
+  var focoOrigen = null;
   var transicionEnCurso = false;
   var temaActual = "claro";
+
+  var paneles = {
+    menu: elementos.panelMenu,
+    info: elementos.panelInfo,
+    carrito: elementos.panelCarrito,
+  };
+
+  var botonesPanel = {
+    menu: elementos.botonMenu,
+    carrito: elementos.botonCarrito,
+  };
 
   /* ---------- Utilidades ---------- */
 
@@ -72,15 +96,15 @@
     return null;
   }
 
-  function avisar(mensaje) {
-    var aviso = document.createElement("div");
-    aviso.className = "aviso";
-    aviso.textContent = mensaje;
-    elementos.avisos.appendChild(aviso);
+  function totalUnidades() {
+    return estado.carrito.reduce(function (suma, linea) {
+      return suma + linea.cantidad;
+    }, 0);
+  }
 
-    window.setTimeout(function () {
-      aviso.remove();
-    }, 2600);
+  function anunciar(texto) {
+    if (!elementos.anuncio) return;
+    elementos.anuncio.textContent = texto;
   }
 
   /* ---------- Almacenamiento ---------- */
@@ -148,20 +172,43 @@
     });
   }
 
+  function crearFoto(producto) {
+    var caja = document.createElement("div");
+    caja.className = "producto-foto";
+    caja.setAttribute("aria-hidden", "true");
+
+    if (producto.imagen) {
+      var imagen = document.createElement("img");
+      imagen.src = producto.imagen;
+      imagen.alt = "";
+      imagen.loading = "lazy";
+      imagen.width = 88;
+      imagen.height = 88;
+      caja.appendChild(imagen);
+      return caja;
+    }
+
+    var glifo = GLIFOS[producto.categoria] || GLIFOS.cafes;
+    caja.innerHTML =
+      '<svg class="producto-glifo" viewBox="0 0 24 24"><use href="' +
+      glifo +
+      '"></use></svg>';
+    return caja;
+  }
+
   function crearTarjetaProducto(producto, indice) {
     var articulo = document.createElement("article");
     articulo.className = "producto";
-    articulo.style.setProperty("--retraso", (indice % 12) * 45 + "ms");
+    articulo.dataset.categoria = producto.categoria;
+    articulo.style.setProperty("--retraso", (indice % 10) * 40 + "ms");
 
-    if (producto.etiqueta) {
-      var etiqueta = document.createElement("span");
-      etiqueta.className = "etiqueta";
-      etiqueta.textContent = producto.etiqueta;
-      articulo.appendChild(etiqueta);
-    }
+    articulo.appendChild(crearFoto(producto));
 
-    var cabecera = document.createElement("div");
-    cabecera.className = "producto-cabecera";
+    var cuerpo = document.createElement("div");
+    cuerpo.className = "producto-cuerpo";
+
+    var fila = document.createElement("div");
+    fila.className = "producto-fila";
 
     var titulo = document.createElement("h3");
     titulo.textContent = producto.nombre;
@@ -170,8 +217,8 @@
     precio.className = "producto-precio";
     precio.textContent = formatearPrecio(producto.precio);
 
-    cabecera.appendChild(titulo);
-    cabecera.appendChild(precio);
+    fila.appendChild(titulo);
+    fila.appendChild(precio);
 
     var descripcion = document.createElement("p");
     descripcion.className = "producto-descripcion";
@@ -180,19 +227,28 @@
     var pie = document.createElement("div");
     pie.className = "producto-pie";
 
+    if (producto.etiqueta) {
+      var etiqueta = document.createElement("span");
+      etiqueta.className = "etiqueta";
+      etiqueta.textContent = producto.etiqueta;
+      pie.appendChild(etiqueta);
+    }
+
     var boton = document.createElement("button");
     boton.type = "button";
     boton.className = "añadir";
-    boton.textContent = "Añadir al carrito";
+    boton.textContent = "Añadir";
+    boton.setAttribute("aria-label", "Añadir " + producto.nombre + " al pedido");
     boton.addEventListener("click", function () {
-      agregarAlCarrito(producto.id);
+      agregarAlCarrito(producto.id, boton);
     });
 
     pie.appendChild(boton);
 
-    articulo.appendChild(cabecera);
-    articulo.appendChild(descripcion);
-    articulo.appendChild(pie);
+    cuerpo.appendChild(fila);
+    cuerpo.appendChild(descripcion);
+    cuerpo.appendChild(pie);
+    articulo.appendChild(cuerpo);
 
     return articulo;
   }
@@ -208,6 +264,37 @@
     elementos.sinResultados.hidden = productos.length > 0;
   }
 
+  /* ---------- Realimentación breve ---------- */
+
+  function marcarAnadido(boton) {
+    if (!boton) return;
+
+    boton.dataset.estado = "hecho";
+    boton.textContent = "Añadido";
+
+    window.clearTimeout(boton._temporizador);
+    boton._temporizador = window.setTimeout(function () {
+      delete boton.dataset.estado;
+      boton.textContent = "Añadir";
+    }, 1200);
+  }
+
+  function celebrar() {
+    var boton = elementos.botonCarrito;
+
+    boton.classList.remove("salto");
+    void boton.offsetWidth;
+    boton.classList.add("salto");
+
+    elementos.masUno.classList.remove("va");
+    void elementos.masUno.offsetWidth;
+    elementos.masUno.classList.add("va");
+
+    window.setTimeout(function () {
+      boton.classList.remove("salto");
+    }, 480);
+  }
+
   /* ---------- Carrito ---------- */
 
   function cantidadEnCarrito(id) {
@@ -217,13 +304,11 @@
     return 0;
   }
 
-  function agregarAlCarrito(id) {
+  function agregarAlCarrito(id, boton) {
     var producto = buscarProducto(id);
     if (!producto) return;
 
-    var cantidad = cantidadEnCarrito(id);
-
-    if (cantidad === 0) {
+    if (cantidadEnCarrito(id) === 0) {
       estado.carrito.push({ id: id, cantidad: 1 });
     } else {
       for (var i = 0; i < estado.carrito.length; i++) {
@@ -233,7 +318,11 @@
 
     guardarCarrito();
     pintarCarrito();
-    avisar(producto.nombre + " añadido");
+    celebrar();
+    marcarAnadido(boton);
+    anunciar(
+      producto.nombre + " añadido. " + totalUnidades() + " productos en el pedido."
+    );
   }
 
   function cambiarCantidad(id, diferencia) {
@@ -346,12 +435,9 @@
     elementos.items.hidden = vacio;
     elementos.form.hidden = vacio;
 
-    var total = totalDelCarrito();
-    var unidades = estado.carrito.reduce(function (suma, linea) {
-      return suma + linea.cantidad;
-    }, 0);
+    var unidades = totalUnidades();
 
-    elementos.subtotal.textContent = formatearPrecio(total);
+    elementos.subtotal.textContent = formatearPrecio(totalDelCarrito());
 
     var antes = elementos.contador.textContent;
     elementos.contador.textContent = String(unidades);
@@ -366,30 +452,77 @@
     if (vacio) elementos.confirmacion.hidden = true;
   }
 
-  /* ---------- Panel del carrito ---------- */
+  /* ---------- Paneles ---------- */
 
-  function abrirCarrito() {
-    estado.ultimoFoco = document.activeElement;
+  function panelEnfocable(panel) {
+    var nodos = panel.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    );
 
-    elementos.velo.hidden = false;
-    elementos.panel.dataset.abierto = "si";
-    elementos.panel.setAttribute("aria-hidden", "false");
-    elementos.botonCarrito.setAttribute("aria-expanded", "true");
-    document.body.style.overflow = "hidden";
-
-    elementos.cerrar.focus();
+    return Array.prototype.filter.call(nodos, function (nodo) {
+      return nodo.offsetParent !== null;
+    });
   }
 
-  function cerrarCarrito() {
-    elementos.velo.hidden = true;
-    elementos.panel.dataset.abierto = "no";
-    elementos.panel.setAttribute("aria-hidden", "true");
-    elementos.botonCarrito.setAttribute("aria-expanded", "false");
-    document.body.style.overflow = "";
+  function abrirPanel(nombre, origen) {
+    var panel = paneles[nombre];
+    if (!panel) return;
 
-    if (estado.ultimoFoco && estado.ultimoFoco.focus) {
-      estado.ultimoFoco.focus();
+    if (estado.panel === nombre) {
+      cerrarPanel();
+      return;
     }
+
+    var veniaDeOtro = estado.panel !== null;
+
+    if (veniaDeOtro) cerrarPanel(true);
+
+    focoOrigen = veniaDeOtro ? focoOrigen : origen || document.activeElement;
+
+    estado.panel = nombre;
+    elementos.velo.hidden = false;
+    panel.dataset.abierto = "si";
+    panel.setAttribute("aria-hidden", "false");
+    document.body.classList.add("sin-scroll");
+
+    if (botonesPanel[nombre]) {
+      botonesPanel[nombre].setAttribute("aria-expanded", "true");
+    }
+
+    if (nombre === "carrito") {
+      elementos.botonCarrito.setAttribute("aria-label", "Cerrar el carrito");
+    }
+
+    var primero = panelEnfocable(panel)[0];
+    if (primero) primero.focus();
+  }
+
+  function cerrarPanel(inmediato) {
+    if (!estado.panel) return;
+
+    var panel = paneles[estado.panel];
+    var nombre = estado.panel;
+
+    panel.dataset.abierto = "no";
+    panel.setAttribute("aria-hidden", "true");
+    estado.panel = null;
+
+    elementos.velo.hidden = true;
+    document.body.classList.remove("sin-scroll");
+
+    if (botonesPanel[nombre]) {
+      botonesPanel[nombre].setAttribute("aria-expanded", "false");
+    }
+
+    if (nombre === "carrito") {
+      elementos.botonCarrito.setAttribute("aria-label", "Abrir el carrito");
+    }
+
+    if (!inmediato && focoOrigen && document.contains(focoOrigen)) {
+      focoOrigen.focus();
+    }
+
+    if (!inmediato) focoOrigen = null;
   }
 
   /* ---------- Pedido ---------- */
@@ -422,7 +555,7 @@
 
   function armarMensaje(datos) {
     var lineas = [
-      "*Pedido — " + NEGOCIO.nombre + "*",
+      "*Pedido*",
       "Nombre: " + datos.nombre,
       "Teléfono: " + datos.telefono,
       "Entrega: " + datos.entrega,
@@ -455,7 +588,9 @@
     elementos.error.hidden = !problema;
     elementos.error.textContent = problema;
 
-    if (problema) return;
+    if (problema) {
+      return;
+    }
 
     var mensaje = armarMensaje(datos);
     var enlace = "https://wa.me/" + NEGOCIO.whatsapp + "?text=" + encodeURIComponent(mensaje);
@@ -472,15 +607,26 @@
     elementos.form.reset();
     elementos.confirmacion.hidden = false;
     elementos.confirmacion.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    anunciar("Pedido preparado. Se abrió WhatsApp con el resumen.");
   }
 
   function copiarResumen() {
     var texto = elementos.resumen.textContent;
 
+    var confirmar = function (correcto) {
+      var original = "Copiar el resumen";
+      elementos.copiar.textContent = correcto ? "Copiado" : "No se pudo copiar";
+      anunciar(correcto ? "Resumen copiado." : "No se pudo copiar el resumen.");
+
+      window.setTimeout(function () {
+        elementos.copiar.textContent = original;
+      }, 1600);
+    };
+
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(texto).then(
-        function () { avisar("Resumen copiado"); },
-        function () { avisar("No se pudo copiar"); }
+        function () { confirmar(true); },
+        function () { confirmar(false); }
       );
       return;
     }
@@ -492,9 +638,9 @@
 
     try {
       document.execCommand("copy");
-      avisar("Resumen copiado");
+      confirmar(true);
     } catch (error) {
-      avisar("Copia el texto a mano");
+      confirmar(false);
     }
 
     area.remove();
@@ -502,18 +648,21 @@
 
   /* ---------- Tema ---------- */
 
-  function pintarIconoTema() {
+  function pintarIconoTema(animar) {
     var oscuro = document.documentElement.dataset.tema === "oscuro";
-    elementos.iconoTema.textContent = oscuro ? "☀" : "☾";
+
     elementos.botonTema.setAttribute(
       "aria-label",
-      oscuro ? "Cambiar a tema claro" : "Cambiar a tema oscuro"
+      oscuro ? "Cambiar al tema claro" : "Cambiar al tema oscuro"
     );
 
-    elementos.iconoTema.classList.remove("girando");
+    if (!animar) return;
+
+    var iconos = elementos.botonTema.querySelector(".tema-iconos");
+    iconos.classList.remove("girando");
     // Reinicia la animación aunque se pulse dos veces seguidas.
-    void elementos.iconoTema.offsetWidth;
-    elementos.iconoTema.classList.add("girando");
+    void iconos.offsetWidth;
+    iconos.classList.add("girando");
   }
 
   function sinMovimiento() {
@@ -523,7 +672,7 @@
   function aplicarTema(nuevo) {
     temaActual = nuevo;
     document.documentElement.dataset.tema = nuevo;
-    pintarIconoTema();
+    pintarIconoTema(true);
 
     try {
       localStorage.setItem(CLAVE_TEMA, nuevo);
@@ -575,36 +724,15 @@
 
   /* ---------- Horario ---------- */
 
-  function pintarHorario() {
-    var ahora = new Date();
-    var dia = ahora.getDay();
-    var minutos = ahora.getHours() * 60 + ahora.getMinutes();
-
-    var franjas = {
-      0: [9 * 60, 15 * 60],
-      1: [7 * 60, 19 * 60],
-      2: [7 * 60, 19 * 60],
-      3: [7 * 60, 19 * 60],
-      4: [7 * 60, 19 * 60],
-      5: [7 * 60, 19 * 60],
-      6: [8 * 60, 21 * 60],
-    };
-
-    document.querySelectorAll(".horario tr[data-dia]").forEach(function (fila) {
-      var dias = fila.dataset.dia.split(",").map(Number);
-      fila.dataset.hoy = dias.indexOf(dia) !== -1 ? "si" : "no";
-    });
-
-    var franja = franjas[dia];
-    var abierto = minutos >= franja[0] && minutos < franja[1];
-
-    elementos.estadoHorario.hidden = false;
-    elementos.estadoHorario.textContent = abierto
-      ? "Ahora mismo estamos abiertos. Cierra a las " + formatearHora(franja[1]) + "."
-      : minutos < franja[0]
-        ? "Ahora está cerrado. Hoy abrimos a las " + formatearHora(franja[0]) + "."
-        : "Ahora está cerrado. Mañana volvemos a abrir.";
-  }
+  var FRANJAS = {
+    0: [9 * 60, 15 * 60],
+    1: [7 * 60, 19 * 60],
+    2: [7 * 60, 19 * 60],
+    3: [7 * 60, 19 * 60],
+    4: [7 * 60, 19 * 60],
+    5: [7 * 60, 19 * 60],
+    6: [8 * 60, 21 * 60],
+  };
 
   function formatearHora(minutos) {
     var horas = Math.floor(minutos / 60);
@@ -613,6 +741,75 @@
     var hora12 = horas % 12 === 0 ? 12 : horas % 12;
 
     return hora12 + ":" + String(resto).padStart(2, "0") + " " + sufijo;
+  }
+
+  function pintarHorario() {
+    var ahora = new Date();
+    var dia = ahora.getDay();
+    var minutos = ahora.getHours() * 60 + ahora.getMinutes();
+    var franja = FRANJAS[dia];
+    var abierto = minutos >= franja[0] && minutos < franja[1];
+
+    document.querySelectorAll(".horario tr[data-dia]").forEach(function (fila) {
+      var dias = fila.dataset.dia.split(",").map(Number);
+      fila.dataset.hoy = dias.indexOf(dia) !== -1 ? "si" : "no";
+    });
+
+    var mensaje;
+    var corto;
+
+    if (abierto) {
+      mensaje = "Ahora mismo estamos abiertos. Cerramos a las " + formatearHora(franja[1]) + ".";
+      corto = "Abierto · hasta " + formatearHora(franja[1]);
+    } else if (minutos < franja[0]) {
+      mensaje = "Ahora está cerrado. Hoy abrimos a las " + formatearHora(franja[0]) + ".";
+      corto = "Cerrado · abre " + formatearHora(franja[0]);
+    } else {
+      var manana = FRANJAS[(dia + 1) % 7][0];
+      mensaje = "Ahora está cerrado. Mañana abrimos a las " + formatearHora(manana) + ".";
+      corto = "Cerrado · abre mañana";
+    }
+
+    elementos.estadoCabecera.dataset.estado = abierto ? "abierto" : "cerrado";
+    elementos.estadoTexto.textContent = corto;
+
+    elementos.estadoHorario.textContent = mensaje;
+    elementos.estadoHorario.dataset.abierto = abierto ? "si" : "no";
+  }
+
+  /* ---------- Enlaces de datos ---------- */
+
+  function prepararEnlaces() {
+    var numero = String(NEGOCIO.whatsapp).replace(/[^0-9]/g, "");
+
+    document.querySelectorAll("[data-whatsapp]").forEach(function (enlace) {
+      var mensaje = enlace.closest("#encargos")
+        ? "Hola, quiero encargar algo para un evento."
+        : "";
+      var url = "https://wa.me/" + numero;
+
+      if (mensaje) url += "?text=" + encodeURIComponent(mensaje);
+
+      enlace.href = url;
+      enlace.target = "_blank";
+      enlace.rel = "noopener";
+    });
+
+    if (elementos.enlaceTelefono) {
+      elementos.enlaceTelefono.href = "tel:" + String(NEGOCIO.telefono).replace(/[^0-9+]/g, "");
+    }
+
+    if (elementos.enlaceMapa && NEGOCIO.coordenadas) {
+      elementos.enlaceMapa.href =
+        "https://www.google.com/maps/search/?api=1&query=" +
+        NEGOCIO.coordenadas.lat + "," + NEGOCIO.coordenadas.lng;
+    }
+
+    var linkTelefonoConfirmacion = document.querySelector('.confirmacion a[href^="tel:"]');
+    if (linkTelefonoConfirmacion) {
+      linkTelefonoConfirmacion.textContent = NEGOCIO.telefono;
+      linkTelefonoConfirmacion.href = "tel:" + String(NEGOCIO.telefono).replace(/[^0-9+]/g, "");
+    }
   }
 
   /* ---------- Movimiento ---------- */
@@ -664,13 +861,19 @@
     crearFiltros();
     pintarCarta();
     pintarCarrito();
-    pintarIconoTema();
+    pintarIconoTema(false);
     pintarHorario();
     prepararRevelados();
     vigilarCabecera();
+    prepararEnlaces();
 
     if (elementos.anio) {
       elementos.anio.textContent = String(new Date().getFullYear());
+    }
+
+    var enlaceCarta = document.querySelector('.menu-enlace[href="#carta"] small');
+    if (enlaceCarta) {
+      enlaceCarta.textContent = DATOS.productos.length + " productos";
     }
 
     elementos.busqueda.addEventListener("input", function (evento) {
@@ -678,9 +881,37 @@
       pintarCarta();
     });
 
-    elementos.botonCarrito.addEventListener("click", abrirCarrito);
-    elementos.cerrar.addEventListener("click", cerrarCarrito);
-    elementos.velo.addEventListener("click", cerrarCarrito);
+    elementos.botonCarrito.addEventListener("click", function () {
+      abrirPanel("carrito", elementos.botonCarrito);
+    });
+
+    elementos.botonMenu.addEventListener("click", function () {
+      abrirPanel("menu", elementos.botonMenu);
+    });
+
+    document.addEventListener("click", function (evento) {
+      var abridor = evento.target.closest("[data-abrir-panel]");
+      if (!abridor) return;
+
+      evento.preventDefault();
+      abrirPanel(abridor.dataset.abrirPanel, abridor);
+    });
+
+    document.querySelectorAll("[data-cerrar]").forEach(function (boton) {
+      boton.addEventListener("click", function () {
+        cerrarPanel();
+      });
+    });
+
+    elementos.velo.addEventListener("click", function () {
+      cerrarPanel();
+    });
+
+    // Al elegir una sección desde el menú, se cierra sin devolver el foco.
+    elementos.panelMenu.addEventListener("click", function (evento) {
+      if (evento.target.closest('a[href^="#"]')) cerrarPanel(true);
+    });
+
     elementos.form.addEventListener("submit", enviarPedido);
     elementos.copiar.addEventListener("click", copiarResumen);
 
@@ -688,38 +919,36 @@
       estado.carrito = [];
       guardarCarrito();
       pintarCarrito();
-      avisar("Carrito vacío");
+      anunciar("Carrito vacío.");
     });
 
     elementos.botonTema.addEventListener("click", alternarTema);
 
-    elementos.botonMenu.addEventListener("click", function () {
-      var abierta = elementos.navegacion.dataset.abierta === "si";
-      elementos.navegacion.dataset.abierta = abierta ? "no" : "si";
-      elementos.botonMenu.setAttribute("aria-expanded", String(!abierta));
-    });
-
-    elementos.navegacion.addEventListener("click", function (evento) {
-      if (evento.target.tagName === "A") {
-        elementos.navegacion.dataset.abierta = "no";
-        elementos.botonMenu.setAttribute("aria-expanded", "false");
-      }
-    });
-
     document.addEventListener("keydown", function (evento) {
-      if (evento.key !== "Escape") return;
-
-      if (elementos.panel.dataset.abierto === "si") {
-        cerrarCarrito();
+      if (evento.key === "Escape" && estado.panel) {
+        cerrarPanel();
+        return;
       }
 
-      elementos.navegacion.dataset.abierta = "no";
-      elementos.botonMenu.setAttribute("aria-expanded", "false");
+      if (evento.key !== "Tab" || !estado.panel) return;
+
+      var panel = paneles[estado.panel];
+      var focos = panelEnfocable(panel);
+      if (!focos.length) return;
+
+      var primero = focos[0];
+      var ultimo = focos[focos.length - 1];
+
+      if (evento.shiftKey && document.activeElement === primero) {
+        evento.preventDefault();
+        ultimo.focus();
+      } else if (!evento.shiftKey && document.activeElement === ultimo) {
+        evento.preventDefault();
+        primero.focus();
+      }
     });
 
-    elementos.botonEncargo.addEventListener("click", function () {
-      avisar("Escríbenos por WhatsApp para coordinar el encargo");
-    });
+    window.setInterval(pintarHorario, 60000);
   }
 
   document.addEventListener("DOMContentLoaded", iniciar);
