@@ -172,7 +172,7 @@
     <section id="carta" class="seccion">
       <div class="seccion-cabecera">
         <div>
-          <h2 data-revelar>La carta</h2>
+          <h2 data-revelar id="titulo-carta" tabindex="-1">La carta</h2>
           <p class="seccion-texto">Elige y arma tu pedido. No hace falta crear una cuenta.</p>
         </div>
 
@@ -341,9 +341,10 @@
     <div class="panel-cuerpo">
       <ul class="carrito-items" id="carrito-items"></ul>
 
-      <p class="carrito-vacio" id="carrito-vacio">
-        Todavía no has añadido nada. Abre la carta y elige lo que quieras.
-      </p>
+      <div class="carrito-vacio" id="carrito-vacio">
+        <p>Todavía no has añadido nada.</p>
+        <button class="boton boton-fantasma" type="button" data-ir-carta>Ver la carta</button>
+      </div>
 
       <div class="carrito-resumen">
         <dl>

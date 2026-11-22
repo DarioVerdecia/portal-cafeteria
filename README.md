@@ -1,4 +1,4 @@
-# Portal web: Cafetería El Rincón
+# Portal web: Cafetería
 
 Sitio web de una cafetería en San Cristóbal, Artemisa. Hecho con HTML, CSS y
 JavaScript, sin dependencias, sin frameworks y sin proceso de compilación.
@@ -10,26 +10,39 @@ datos de un solo archivo y el sitio queda listo para entregar a un cliente.
 
 ## Qué incluye
 
+- **Marca dibujada a mano**: un emblema en SVG con la taza y el texto «CAFETERÍA» en
+  arco. No usa imágenes generadas ni archivos externos, así que se ve nítido en
+  cualquier tamaño y hereda el color del tema.
 - **Carta interactiva**: 17 productos cargados desde `datos.js`, con filtros por
   categoría y búsqueda que ignora tildes y mayúsculas.
+- **Tarjetas horizontales**: cada producto muestra su glifo de categoría, nombre,
+  descripción, precio y un botón para añadirlo. Admiten una foto opcional mediante el
+  campo `imagen` (las fotos quedan pendientes).
 - **Carrito de pedido**: añadir, cambiar cantidades y quitar productos. El contenido
   se guarda en `localStorage`, así que sobrevive a una recarga o a cerrar el navegador.
+  Si está vacío, un botón lleva directo a la carta.
 - **Pedido por WhatsApp**: el carrito genera un resumen con nombre, teléfono, forma de
   entrega, nota para la cocina y el total, y lo envía por WhatsApp al número del negocio.
   Si el navegador bloquea la ventana, el texto se puede copiar con un botón.
-- **Tema claro y oscuro**: botón en la cabecera, con la preferencia guardada y respeto
-  por la configuración del sistema en la primera visita. El cambio se dibuja con una
-  onda circular que nace en el botón, usando la API de transiciones de vista con vuelta
-  atrás instantánea en los navegadores que no la soportan.
-- **Horario inteligente**: resalta el día actual y calcula si el negocio está abierto
-  en ese momento.
-- **Diseño adaptable**: una columna en teléfonos, rejilla de varias columnas en
-  computadoras, con menú desplegable en pantallas pequeñas.
+- **Barra flotante**: reúne el menú, el cambio de tema y el carrito en un solo sitio.
+  Acompaña la página mientras se desplaza; en el teléfono se convierte en una píldora
+  inferior.
+- **Paneles laterales**: el menú, la información del negocio y el pedido se abren en
+  paneles que no recargan la página. En el teléfono ocupan todo el ancho.
+- **Información reunida**: horario con el día actual resaltado, dirección con enlace al
+  mapa, teléfono, WhatsApp y forma de pago, todo en un mismo panel.
+- **Tema claro y oscuro**: el cambio se dibuja con una onda circular que nace en el
+  botón, usando la API de transiciones de vista, con vuelta atrás instantánea en los
+  navegadores que no la soportan. La preferencia se guarda.
+- **Horario inteligente**: la cabecera indica si está abierto o cerrado y a qué hora
+  abre o cierra; el panel de información da el detalle de la semana.
+- **Diseño adaptable**: una columna en teléfonos, rejilla de dos columnas en
+  computadoras, con la barra flotante adaptada a cada tamaño.
 - **Accesibilidad**: enlace para saltar al contenido, etiquetas asociadas a los campos,
-  avisos con `aria-live`, cierre del carrito con la tecla Escape y foco devuelto al botón
-  de origen.
+  avisos con `aria-live`, cierre de los paneles con la tecla Escape, foco atrapado
+  dentro del panel y devuelto al botón de origen.
 
-![Carta con filtros y carrito](docs/capturas/carta.png)
+![Carta con filtros y tarjetas de producto](docs/capturas/carta.png)
 
 ## Estructura
 
@@ -59,7 +72,8 @@ Todo el contenido editable está en `datos.js`:
 
 - `negocio`: nombre, teléfono, número de WhatsApp y dirección.
 - `categorias`: las secciones de la carta.
-- `productos`: nombre, categoría, descripción, precio y etiqueta opcional.
+- `productos`: nombre, categoría, descripción, precio, etiqueta opcional y una ruta de
+  imagen opcional.
 
 El precio se escribe como número (`300`) y el sitio lo muestra formateado en pesos
 cubanos. Para cambiar los textos de la portada, los servicios o el horario se edita

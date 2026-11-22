@@ -743,6 +743,11 @@
     return hora12 + ":" + String(resto).padStart(2, "0") + " " + sufijo;
   }
 
+  function horaEnTexto(minutos) {
+    // La hora ya termina en punto (a.m. / p.m.); al cerrar la frase no se repite.
+    return formatearHora(minutos).replace(/\.$/, "");
+  }
+
   function pintarHorario() {
     var ahora = new Date();
     var dia = ahora.getDay();
@@ -759,14 +764,14 @@
     var corto;
 
     if (abierto) {
-      mensaje = "Ahora mismo estamos abiertos. Cerramos a las " + formatearHora(franja[1]) + ".";
+      mensaje = "Ahora mismo estamos abiertos. Cerramos a las " + horaEnTexto(franja[1]) + ".";
       corto = "Abierto · hasta " + formatearHora(franja[1]);
     } else if (minutos < franja[0]) {
-      mensaje = "Ahora está cerrado. Hoy abrimos a las " + formatearHora(franja[0]) + ".";
+      mensaje = "Ahora está cerrado. Hoy abrimos a las " + horaEnTexto(franja[0]) + ".";
       corto = "Cerrado · abre " + formatearHora(franja[0]);
     } else {
       var manana = FRANJAS[(dia + 1) % 7][0];
-      mensaje = "Ahora está cerrado. Mañana abrimos a las " + formatearHora(manana) + ".";
+      mensaje = "Ahora está cerrado. Mañana abrimos a las " + horaEnTexto(manana) + ".";
       corto = "Cerrado · abre mañana";
     }
 
@@ -906,6 +911,24 @@
     elementos.velo.addEventListener("click", function () {
       cerrarPanel();
     });
+
+    var irCarta = document.querySelector("[data-ir-carta]");
+    if (irCarta) {
+      irCarta.addEventListener("click", function () {
+        cerrarPanel(true);
+
+        var carta = document.getElementById("carta");
+        if (!carta) return;
+
+        carta.scrollIntoView({
+          behavior: sinMovimiento() ? "auto" : "smooth",
+          block: "start",
+        });
+
+        var titulo = document.getElementById("titulo-carta");
+        if (titulo) titulo.focus({ preventScroll: true });
+      });
+    }
 
     // Al elegir una sección desde el menú, se cierra sin devolver el foco.
     elementos.panelMenu.addEventListener("click", function (evento) {
