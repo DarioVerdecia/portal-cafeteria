@@ -172,6 +172,14 @@
     });
   }
 
+  function pintarGlifo(caja, categoria) {
+    var glifo = GLIFOS[categoria] || GLIFOS.cafes;
+    caja.innerHTML =
+      '<svg class="producto-glifo" viewBox="0 0 24 24"><use href="' +
+      glifo +
+      '"></use></svg>';
+  }
+
   function crearFoto(producto) {
     var caja = document.createElement("div");
     caja.className = "producto-foto";
@@ -182,17 +190,20 @@
       imagen.src = producto.imagen;
       imagen.alt = "";
       imagen.loading = "lazy";
+      imagen.decoding = "async";
       imagen.width = 88;
       imagen.height = 88;
+      // Si la foto no existe o no carga, la tarjeta vuelve a su glifo en vez
+      // de dejar un hueco vacío. Así una ruta mal escrita no rompe la carta.
+      imagen.addEventListener("error", function () {
+        imagen.remove();
+        pintarGlifo(caja, producto.categoria);
+      });
       caja.appendChild(imagen);
       return caja;
     }
 
-    var glifo = GLIFOS[producto.categoria] || GLIFOS.cafes;
-    caja.innerHTML =
-      '<svg class="producto-glifo" viewBox="0 0 24 24"><use href="' +
-      glifo +
-      '"></use></svg>';
+    pintarGlifo(caja, producto.categoria);
     return caja;
   }
 
@@ -681,7 +692,68 @@
     }
   }
 
-  function alternarTema() {
+  // Punto donde nace la onda. Se toma el punto pulsado si cae dentro del botón
+  // (ratón o dedo) y, si no, el centro del botón (teclado o clic sintético).
+  // Así la onda siempre sale del botón de tema, nunca de otra parte de la
+  // pantalla, aunque el rectángulo se mida mientras la barra aún entra.
+  function puntoDeOnda(evento) {
+    var caja = elementos.botonTema.getBoundingClientRect();
+    var x = caja.left + caja.width / 2;
+    var y = caja.top + caja.height / 2;
+
+    if (evento && (evento.clientX || evento.clientY)) {
+      var dentroX = evento.clientX >= caja.left && evento.clientX <= caja.right;
+      var dentroY = evento.clientY >= caja.top && evento.clientY <= caja.bottom;
+      if (dentroX && dentroY) {
+        x = evento.clientX;
+        y = evento.clientY;
+      }
+    }
+
+    var ancho = window.innerWidth || document.documentElement.clientWidth;
+    var alto = window.innerHeight || document.documentElement.clientHeight;
+
+    return {
+      x: Math.min(Math.max(x, 0), ancho),
+      y: Math.min(Math.max(y, 0), alto),
+    };
+  }
+
+  function prepararOnda(x, y) {
+    var ancho = window.innerWidth || document.documentElement.clientWidth;
+    var alto = window.innerHeight || document.documentElement.clientHeight;
+
+    var alcanceX = Math.max(x, ancho - x);
+    var alcanceY = Math.max(y, alto - y);
+    var radio = Math.sqrt(alcanceX * alcanceX + alcanceY * alcanceY);
+
+    // Las variables siguen ahí como respaldo para la animación del CSS.
+    var raiz = document.documentElement;
+    raiz.style.setProperty("--onda-x", x + "px");
+    raiz.style.setProperty("--onda-y", y + "px");
+    raiz.style.setProperty("--onda-r", radio + "px");
+
+    // Y además se escribe la animación con las coordenadas ya resueltas. Si el
+    // navegador no hereda las variables en ::view-transition-new(root), la onda
+    // caería en el centro de la pantalla; con los valores literales, no.
+    var estilo = document.getElementById("estilo-onda");
+    if (!estilo) {
+      estilo = document.createElement("style");
+      estilo.id = "estilo-onda";
+      document.head.appendChild(estilo);
+    }
+
+    estilo.textContent =
+      "::view-transition-new(root){" +
+      "animation:onda-tema 720ms cubic-bezier(0.4, 0, 0.2, 1) forwards;" +
+      "}" +
+      "@keyframes onda-tema{" +
+      "from{clip-path:circle(0px at " + x + "px " + y + "px);}" +
+      "to{clip-path:circle(" + radio + "px at " + x + "px " + y + "px);}" +
+      "}";
+  }
+
+  function alternarTema(evento) {
     // El tema se lleva en memoria porque el cambio real del DOM dentro de una
     // transición de vista ocurre después; leer el atributo daría un valor viejo.
     var nuevo = temaActual === "oscuro" ? "claro" : "oscuro";
@@ -694,18 +766,8 @@
       return;
     }
 
-    var caja = elementos.botonTema.getBoundingClientRect();
-    var centroX = caja.left + caja.width / 2;
-    var centroY = caja.top + caja.height / 2;
-
-    var alcanceX = Math.max(centroX, window.innerWidth - centroX);
-    var alcanceY = Math.max(centroY, window.innerHeight - centroY);
-    var radio = Math.sqrt(alcanceX * alcanceX + alcanceY * alcanceY);
-
-    var raiz = document.documentElement;
-    raiz.style.setProperty("--onda-x", centroX + "px");
-    raiz.style.setProperty("--onda-y", centroY + "px");
-    raiz.style.setProperty("--onda-r", radio + "px");
+    var punto = puntoDeOnda(evento);
+    prepararOnda(punto.x, punto.y);
 
     transicionEnCurso = true;
     temaActual = nuevo;
@@ -717,6 +779,8 @@
 
     var liberar = function () {
       transicionEnCurso = false;
+      var estilo = document.getElementById("estilo-onda");
+      if (estilo) estilo.remove();
     };
 
     transicion.finished.then(liberar, liberar);

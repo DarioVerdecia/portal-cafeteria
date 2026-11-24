@@ -1526,6 +1526,8 @@ a.dato-fuerte:hover {
   z-index: 1;
 }
 
+/* Respaldo: el script escribe `onda-tema` con las coordenadas ya resueltas del
+   botón. Esta versión con variables solo se usa si ese estilo no está puesto. */
 ::view-transition-new(root) {
   z-index: 2;
   animation: onda 720ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
