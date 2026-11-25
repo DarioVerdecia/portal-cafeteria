@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% set activo = 'pedidos' %}
+
+{% block titulo %}Pedidos · Panel de la cafetería{% endblock %}
+
+{% block contenido %}
+<section class="panel">
+  <header class="panel-cabecera">
+    <div>
+      <p class="sobrelinea">Panel del dueño</p>
+      <h1>Pedidos</h1>
+    </div>
+    <span class="etiqueta-local">Sin contraseña · solo local</span>
+  </header>
+
+  {% include "_panel_nav.html" %}
+
+  <nav class="filtros" aria-label="Filtrar pedidos por estado">
+    <a class="filtro {{ 'activo' if estado == 'todos' }}"
+       href="{{ url_for('panel_pedidos') }}">Todos</a>
+    {% for clave, nombre in estados.items() %}
+      <a class="filtro {{ 'activo' if estado == clave }}"
+         href="{{ url_for('panel_pedidos', estado=clave) }}">{{ nombre }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if pedidos %}
+    <div class="tabla-envoltura">
+      <table class="tabla">
+        <caption class="oculto">Pedidos recibidos</caption>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Fecha</th>
+            <th>Cliente</th>
+            <th>Teléfono</th>
+            <th>Entrega</th>
+            <th class="derecha">Total</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for pedido in pedidos %}
+            <tr>
+              <td>{{ pedido.id }}</td>
+              <td>{{ pedido.creado|fecha }}</td>
+              <td>{{ pedido.nombre }}</td>
+              <td><a class="enlace" href="tel:{{ pedido.telefono }}">{{ pedido.telefono }}</a></td>
+              <td>{{ 'A domicilio' if pedido.entrega == 'domicilio' else 'En la barra' }}</td>
+              <td class="derecha">{{ pedido.total|precio }}</td>
+              <td><span class="chip chip-{{ pedido.estado }}">{{ estados[pedido.estado] }}</span></td>
+              <td class="acciones-tabla">
+                <a class="enlace" href="{{ url_for('panel_pedido', pedido_id=pedido.id) }}">Ver</a>
+                {% if pedido.estado != 'entregado' %}
+                  <form method="post"
+                        action="{{ url_for('cambiar_estado', pedido_id=pedido.id) }}">
+                    <input type="hidden" name="estado" value="entregado">
+                    <input type="hidden" name="volver" value="{{ request.full_path }}">
+                    <button class="boton-mini" type="submit">Entregado</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="vacio">No hay pedidos con este estado.</p>
+  {% endif %}
+</section>
+{% endblock %}

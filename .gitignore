@@ -5,3 +5,11 @@ PROGRESO.md
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Aplicación Flask (Etapa 2)
+app/.venv/
+app/cafeteria.db
+app/cafeteria.db-wal
+app/cafeteria.db-shm
+__pycache__/
+*.pyc

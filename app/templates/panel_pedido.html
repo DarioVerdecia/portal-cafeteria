@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% set activo = 'pedidos' %}
+
+{% block titulo %}Pedido #{{ pedido.id }} · Panel de la cafetería{% endblock %}
+
+{% block contenido %}
+<section class="panel">
+  <header class="panel-cabecera">
+    <div>
+      <p class="sobrelinea">
+        <a class="enlace" href="{{ url_for('panel_pedidos') }}">Pedidos</a>
+      </p>
+      <h1>Pedido #{{ pedido.id }}</h1>
+    </div>
+    <span class="chip chip-{{ pedido.estado }}">{{ estados[pedido.estado] }}</span>
+  </header>
+
+  {% include "_panel_nav.html" %}
+
+  <div class="pedido-dos-columnas">
+    <section class="bloque">
+      <h2>Productos</h2>
+      <div class="tabla-envoltura">
+        <table class="tabla">
+          <caption class="oculto">Productos del pedido</caption>
+          <thead>
+            <tr>
+              <th>Cantidad</th>
+              <th>Producto</th>
+              <th class="derecha">Precio</th>
+              <th class="derecha">Importe</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for linea in lineas %}
+              <tr>
+                <td>{{ linea.cantidad }}</td>
+                <td>{{ linea.nombre }}</td>
+                <td class="derecha">{{ linea.precio|precio }}</td>
+                <td class="derecha">{{ (linea.precio * linea.cantidad)|precio }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th colspan="3">Total</th>
+              <td class="derecha">{{ pedido.total|precio }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <aside class="bloque bloque-lateral">
+      <h2>Cliente</h2>
+      <dl class="datos-pedido">
+        <div><dt>Nombre</dt><dd>{{ pedido.nombre }}</dd></div>
+        <div>
+          <dt>Teléfono</dt>
+          <dd><a class="enlace" href="tel:{{ pedido.telefono }}">{{ pedido.telefono }}</a></dd>
+        </div>
+        <div>
+          <dt>Entrega</dt>
+          <dd>
+            {% if pedido.entrega == 'domicilio' %}
+              A domicilio · {{ pedido.direccion }}
+            {% else %}
+              En la barra
+            {% endif %}
+          </dd>
+        </div>
+        {% if pedido.nota %}
+          <div><dt>Nota</dt><dd>{{ pedido.nota }}</dd></div>
+        {% endif %}
+        <div><dt>Recibido</dt><dd>{{ pedido.creado|fecha }}</dd></div>
+      </dl>
+
+      <h2>Estado</h2>
+      <form class="formulario formulario-estado" method="post"
+            action="{{ url_for('cambiar_estado', pedido_id=pedido.id) }}">
+        <input type="hidden" name="volver"
+               value="{{ url_for('panel_pedido', pedido_id=pedido.id) }}">
+        <label for="estado">Cambiar a</label>
+        <select id="estado" name="estado">
+          {% for clave, nombre in estados.items() %}
+            <option value="{{ clave }}" {{ 'selected' if pedido.estado == clave }}>{{ nombre }}</option>
+          {% endfor %}
+        </select>
+        <button class="boton boton-fuerte" type="submit">Guardar estado</button>
+      </form>
+
+      <a class="boton boton-suave boton-ancho" href="{{ enlace_whatsapp }}"
+         target="_blank" rel="noopener">Abrir en WhatsApp</a>
+    </aside>
+  </div>
+</section>
+{% endblock %}

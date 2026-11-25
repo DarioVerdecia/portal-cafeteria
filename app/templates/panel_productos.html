@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% set activo = 'productos' %}
+
+{% block titulo %}Productos · Panel de la cafetería{% endblock %}
+
+{% block contenido %}
+<section class="panel">
+  <header class="panel-cabecera">
+    <div>
+      <p class="sobrelinea">Panel del dueño</p>
+      <h1>Productos</h1>
+    </div>
+    <a class="boton boton-fuerte" href="{{ url_for('nuevo_producto') }}">Nuevo producto</a>
+  </header>
+
+  {% include "_panel_nav.html" %}
+
+  {% if request.args.get('guardado') %}
+    <p class="aviso-ok" role="status">Cambios guardados.</p>
+  {% endif %}
+
+  <p class="dato-suave">
+    Los productos ocultos dejan de aparecer en la carta, pero se conservan en los
+    pedidos que ya se hicieron.
+  </p>
+
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <caption class="oculto">Productos de la carta</caption>
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Categoría</th>
+          <th class="derecha">Precio</th>
+          <th>Estado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for producto in productos %}
+          <tr class="{{ 'oculto-fila' if not producto.visible }}">
+            <td>
+              <strong>{{ producto.nombre }}</strong>
+              <span class="dato-suave">{{ producto.descripcion }}</span>
+            </td>
+            <td>{{ categoria_nombre[producto.categoria] }}</td>
+            <td class="derecha">{{ producto.precio|precio }}</td>
+            <td>
+              <span class="chip {{ 'chip-visible' if producto.visible else 'chip-oculto' }}">
+                {{ 'Visible' if producto.visible else 'Oculto' }}
+              </span>
+            </td>
+            <td class="acciones-tabla">
+              <a class="enlace" href="{{ url_for('editar_producto', producto_id=producto.id) }}">Editar</a>
+              <form method="post"
+                    action="{{ url_for('alternar_visible', producto_id=producto.id) }}">
+                <input type="hidden" name="volver" value="{{ url_for('panel_productos') }}">
+                <button class="boton-mini" type="submit">
+                  {{ 'Ocultar' if producto.visible else 'Mostrar' }}
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

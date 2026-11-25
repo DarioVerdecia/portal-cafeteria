@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block titulo %}Página no encontrada · Cafetería{% endblock %}
+
+{% block contenido %}
+<section class="confirmacion">
+  <p class="sobrelinea">Error 404</p>
+  <h1>Esa página no existe</h1>
+  <p class="entrada">
+    Puede que el enlace esté mal escrito o que el pedido ya no esté disponible.
+  </p>
+  <div class="acciones">
+    <a class="boton boton-fuerte" href="{{ url_for('carta') }}">Ir a la carta</a>
+    <a class="boton boton-suave" href="{{ url_for('panel') }}">Abrir el panel</a>
+  </div>
+</section>
+{% endblock %}

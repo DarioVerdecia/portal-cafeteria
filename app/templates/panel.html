@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% set activo = 'resumen' %}
+
+{% block titulo %}Panel · Cafetería{% endblock %}
+
+{% block contenido %}
+<section class="panel">
+  <header class="panel-cabecera">
+    <div>
+      <p class="sobrelinea">Panel del dueño</p>
+      <h1>Resumen</h1>
+    </div>
+    <span class="etiqueta-local">Sin contraseña · solo local</span>
+  </header>
+
+  {% include "_panel_nav.html" %}
+
+  {% if request.args.get('guardado') %}
+    <p class="aviso-ok" role="status">Cambios guardados.</p>
+  {% endif %}
+
+  <div class="tarjetas">
+    {% for clave, nombre in estados.items() %}
+      <a class="tarjeta" href="{{ url_for('panel_pedidos', estado=clave) }}">
+        <span class="tarjeta-numero">{{ conteos[clave] }}</span>
+        <span class="tarjeta-nombre">{{ nombre }}</span>
+      </a>
+    {% endfor %}
+    <a class="tarjeta" href="{{ url_for('panel_productos') }}">
+      <span class="tarjeta-numero">{{ productos['visibles'] }}</span>
+      <span class="tarjeta-nombre">Productos visibles</span>
+    </a>
+  </div>
+
+  <h2 class="titulo-bloque">Últimos pedidos</h2>
+
+  {% if ultimos %}
+    <div class="tabla-envoltura">
+      <table class="tabla">
+        <caption class="oculto">Últimos pedidos recibidos</caption>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Fecha</th>
+            <th>Cliente</th>
+            <th>Entrega</th>
+            <th class="derecha">Total</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for pedido in ultimos %}
+            <tr>
+              <td>{{ pedido.id }}</td>
+              <td>{{ pedido.creado|fecha }}</td>
+              <td>{{ pedido.nombre }}</td>
+              <td>{{ 'A domicilio' if pedido.entrega == 'domicilio' else 'En la barra' }}</td>
+              <td class="derecha">{{ pedido.total|precio }}</td>
+              <td><span class="chip chip-{{ pedido.estado }}">{{ estados[pedido.estado] }}</span></td>
+              <td><a class="enlace" href="{{ url_for('panel_pedido', pedido_id=pedido.id) }}">Ver</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="vacio">Todavía no hay pedidos.</p>
+  {% endif %}
+</section>
+{% endblock %}

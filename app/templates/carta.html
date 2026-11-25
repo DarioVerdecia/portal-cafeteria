@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block titulo %}Cafetería · Carta y pedidos{% endblock %}
+
+{% block contenido %}
+<section class="portada">
+  <p class="sobrelinea">Carta</p>
+  <h1>Café de barrio,<br>hecho al momento</h1>
+  <p class="entrada">
+    Elige lo que quieras y arma el pedido. Te lo tenemos listo en la barra o te lo
+    llevamos si estás cerca.
+  </p>
+</section>
+
+<nav class="filtros" aria-label="Categorías de la carta">
+  <a class="filtro {{ 'activo' if categoria == 'todos' }}" href="{{ url_for('carta') }}">Todo</a>
+  {% for item in categorias %}
+    <a class="filtro {{ 'activo' if categoria == item.id }}"
+       href="{{ url_for('carta', categoria=item.id) }}">{{ item.nombre }}</a>
+  {% endfor %}
+</nav>
+
+<ul class="productos">
+  {% for producto in productos %}
+    <li class="producto">
+      <div class="producto-texto">
+        <div class="producto-fila">
+          <h2>{{ producto.nombre }}</h2>
+          <span class="producto-precio">{{ producto.precio|precio }}</span>
+        </div>
+        <p class="producto-descripcion">{{ producto.descripcion }}</p>
+        <p class="producto-categoria">{{ categoria_nombre[producto.categoria] }}</p>
+      </div>
+      <button class="añadir" type="button"
+              data-id="{{ producto.id }}"
+              data-nombre="{{ producto.nombre }}"
+              data-precio="{{ producto.precio }}">
+        Añadir
+      </button>
+    </li>
+  {% else %}
+    <li class="vacio">No hay productos en esta categoría.</li>
+  {% endfor %}
+</ul>
+
+<p class="nota-pie">
+  Para pedidos grandes o encargos, escríbenos por
+  <a href="https://wa.me/{{ negocio.whatsapp }}" target="_blank" rel="noopener">WhatsApp</a>.
+</p>
+
+<button class="barra-pedido" type="button" id="abrir-carrito"
+        aria-controls="carrito" aria-expanded="false" data-vacio="si">
+  <span>Ver pedido</span>
+  <span class="barra-datos">
+    <span id="carrito-cantidad">0</span> ·
+    <span id="carrito-total">0 CUP</span>
+  </span>
+</button>
+
+<div class="velo" id="velo" hidden></div>
+
+<aside class="carrito" id="carrito" role="dialog" aria-modal="true"
+       aria-labelledby="titulo-carrito" aria-hidden="true">
+  <header class="carrito-cabecera">
+    <h2 id="titulo-carrito">Tu pedido</h2>
+    <button class="cerrar" type="button" id="cerrar-carrito" aria-label="Cerrar el pedido">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </header>
+
+  <div class="carrito-cuerpo">
+    <p class="vacio" id="carrito-vacio">Todavía no has añadido nada.</p>
+    <ul class="lineas" id="lineas"></ul>
+
+    <form class="formulario" id="formulario">
+      <h3>Datos del pedido</h3>
+
+      <div class="campo">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" name="nombre" autocomplete="name" maxlength="60" required>
+      </div>
+
+      <div class="campo">
+        <label for="telefono">Teléfono</label>
+        <input id="telefono" name="telefono" type="tel" inputmode="tel"
+               autocomplete="tel" maxlength="20" required>
+      </div>
+
+      <fieldset class="campo campo-grupo">
+        <legend>Entrega</legend>
+        <label class="opcion">
+          <input type="radio" name="entrega" value="barra" checked> En la barra
+        </label>
+        <label class="opcion">
+          <input type="radio" name="entrega" value="domicilio"> A domicilio
+        </label>
+      </fieldset>
+
+      <div class="campo" id="campo-direccion" hidden>
+        <label for="direccion">Dirección</label>
+        <input id="direccion" name="direccion" maxlength="160"
+               placeholder="Calle, número, entre calles">
+      </div>
+
+      <div class="campo">
+        <label for="nota">Nota <span class="opcional">(opcional)</span></label>
+        <textarea id="nota" name="nota" rows="2" maxlength="200"
+                  placeholder="Sin azúcar, para las 4, etc."></textarea>
+      </div>
+
+      <p class="aviso" id="aviso" role="alert" hidden></p>
+
+      <button class="boton boton-fuerte boton-ancho" type="submit" id="enviar">
+        <span id="enviar-texto">Enviar pedido</span>
+        <span>·</span>
+        <span id="total-boton">0 CUP</span>
+      </button>
+      <p class="formulario-pie">
+        Guardamos el pedido y te damos un resumen para enviarlo también por WhatsApp.
+      </p>
+    </form>
+  </div>
+</aside>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

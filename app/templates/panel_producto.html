@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% set activo = 'productos' %}
+
+{% block titulo %}{{ 'Nuevo producto' if es_nuevo else producto.nombre }} · Panel de la cafetería{% endblock %}
+
+{% block contenido %}
+<section class="panel panel-angosto">
+  <header class="panel-cabecera">
+    <div>
+      <p class="sobrelinea">
+        <a class="enlace" href="{{ url_for('panel_productos') }}">Productos</a>
+      </p>
+      <h1>{{ 'Nuevo producto' if es_nuevo else 'Editar producto' }}</h1>
+    </div>
+  </header>
+
+  {% include "_panel_nav.html" %}
+
+  {% if errores %}
+    <ul class="aviso-error" role="alert">
+      {% for error in errores %}
+        <li>{{ error }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <form class="formulario formulario-panel" method="post">
+    <div class="campo">
+      <label for="nombre">Nombre</label>
+      <input id="nombre" name="nombre" maxlength="80" required
+             value="{{ producto.nombre }}">
+    </div>
+
+    <div class="campo">
+      <label for="categoria">Categoría</label>
+      <select id="categoria" name="categoria">
+        {% for item in categorias %}
+          <option value="{{ item.id }}"
+                  {{ 'selected' if producto.categoria == item.id }}>{{ item.nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="descripcion">Descripción</label>
+      <textarea id="descripcion" name="descripcion" rows="3"
+                maxlength="200">{{ producto.descripcion }}</textarea>
+    </div>
+
+    <div class="campo">
+      <label for="precio">Precio en CUP</label>
+      <input id="precio" name="precio" type="number" min="1" max="100000" step="1"
+             required value="{{ producto.precio }}">
+    </div>
+
+    <label class="opcion">
+      <input type="checkbox" name="visible" value="1"
+             {{ 'checked' if producto.visible }}>
+      Visible en la carta
+    </label>
+
+    <div class="acciones">
+      <button class="boton boton-fuerte" type="submit">Guardar</button>
+      <a class="boton boton-suave" href="{{ url_for('panel_productos') }}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

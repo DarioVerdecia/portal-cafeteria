@@ -1,0 +1,92 @@
+"""SQLite: ruta del archivo, esquema, conexión y siembra inicial.
+
+La base se crea sola la primera vez que se arranca la aplicación, con los
+productos de `datos.py`. Para empezar de cero basta con borrar el archivo
+`cafeteria.db` (no está en el repositorio).
+"""
+
+import os
+import sqlite3
+from datetime import datetime
+
+from datos import PRODUCTOS_INICIALES
+
+RUTA_BD = os.environ.get(
+    "CAFETERIA_BD",
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "cafeteria.db"),
+)
+
+ESQUEMA = """
+CREATE TABLE IF NOT EXISTS productos (
+    id          TEXT PRIMARY KEY,
+    nombre      TEXT NOT NULL,
+    categoria   TEXT NOT NULL,
+    descripcion TEXT NOT NULL DEFAULT '',
+    precio      INTEGER NOT NULL CHECK (precio > 0),
+    imagen      TEXT,
+    visible     INTEGER NOT NULL DEFAULT 1,
+    orden       INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS pedidos (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    creado     TEXT NOT NULL,
+    nombre     TEXT NOT NULL,
+    telefono   TEXT NOT NULL,
+    entrega    TEXT NOT NULL CHECK (entrega IN ('barra', 'domicilio')),
+    direccion  TEXT NOT NULL DEFAULT '',
+    nota       TEXT NOT NULL DEFAULT '',
+    total      INTEGER NOT NULL CHECK (total >= 0),
+    estado     TEXT NOT NULL DEFAULT 'nuevo'
+               CHECK (estado IN ('nuevo', 'preparacion', 'entregado'))
+);
+
+CREATE TABLE IF NOT EXISTS lineas (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    pedido_id   INTEGER NOT NULL REFERENCES pedidos (id) ON DELETE CASCADE,
+    producto_id TEXT NOT NULL,
+    nombre      TEXT NOT NULL,
+    precio      INTEGER NOT NULL,
+    cantidad    INTEGER NOT NULL CHECK (cantidad > 0)
+);
+
+CREATE INDEX IF NOT EXISTS pedidos_por_estado ON pedidos (estado, creado);
+CREATE INDEX IF NOT EXISTS lineas_por_pedido ON lineas (pedido_id);
+"""
+
+
+def conectar():
+    """Abre una conexión con las filas como diccionarios y claves foráneas."""
+    bd = sqlite3.connect(RUTA_BD)
+    bd.row_factory = sqlite3.Row
+    bd.execute("PRAGMA foreign_keys = ON")
+    return bd
+
+
+def ahora():
+    """Fecha y hora local del servidor, ordenable como texto."""
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def sembrar(bd):
+    """Llena la carta con el catálogo inicial. Solo se llama si está vacía."""
+    bd.executemany(
+        """
+        INSERT INTO productos (id, nombre, categoria, descripcion, precio, visible, orden)
+        VALUES (:id, :nombre, :categoria, :descripcion, :precio, 1, :orden)
+        """,
+        PRODUCTOS_INICIALES,
+    )
+
+
+def inicializar():
+    """Crea el esquema si falta y siembra la carta la primera vez."""
+    bd = conectar()
+    try:
+        bd.executescript(ESQUEMA)
+        vacia = bd.execute("SELECT COUNT(*) FROM productos").fetchone()[0] == 0
+        if vacia:
+            sembrar(bd)
+        bd.commit()
+    finally:
+        bd.close()

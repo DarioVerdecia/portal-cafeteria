@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block titulo %}Pedido #{{ pedido.id }} · Cafetería{% endblock %}
+
+{% block contenido %}
+<section class="confirmacion">
+  <p class="sobrelinea">Pedido #{{ pedido.id }}</p>
+  <h1>Gracias, {{ pedido.nombre }}</h1>
+  <p class="entrada">
+    {% if pedido.entrega == 'domicilio' %}
+      Quedó guardado. Lo llevamos a {{ pedido.direccion }}.
+    {% else %}
+      Quedó guardado. Puedes recogerlo en la barra.
+    {% endif %}
+  </p>
+
+  <table class="tabla-resumen">
+    <caption class="oculto">Productos del pedido</caption>
+    <thead>
+      <tr><th>Cantidad</th><th>Producto</th><th class="derecha">Importe</th></tr>
+    </thead>
+    <tbody>
+      {% for linea in lineas %}
+        <tr>
+          <td>{{ linea.cantidad }}</td>
+          <td>{{ linea.nombre }}</td>
+          <td class="derecha">{{ (linea.precio * linea.cantidad)|precio }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><th colspan="2">Total</th><td class="derecha">{{ pedido.total|precio }}</td></tr>
+    </tfoot>
+  </table>
+
+  <dl class="datos-pedido">
+    <div>
+      <dt>Teléfono</dt>
+      <dd><a href="tel:{{ pedido.telefono }}">{{ pedido.telefono }}</a></dd>
+    </div>
+    <div>
+      <dt>Entrega</dt>
+      <dd>
+        {% if pedido.entrega == 'domicilio' %}
+          A domicilio · {{ pedido.direccion }}
+        {% else %}
+          En la barra
+        {% endif %}
+      </dd>
+    </div>
+    {% if pedido.nota %}
+      <div><dt>Nota</dt><dd>{{ pedido.nota }}</dd></div>
+    {% endif %}
+    <div><dt>Fecha</dt><dd>{{ pedido.creado|fecha }}</dd></div>
+  </dl>
+
+  <div class="acciones">
+    <a class="boton boton-fuerte" href="{{ enlace_whatsapp }}" target="_blank" rel="noopener">
+      Enviar por WhatsApp
+    </a>
+    <a class="boton boton-suave" href="{{ url_for('carta') }}">Volver a la carta</a>
+  </div>
+
+  <p class="nota-pie">
+    Guarda esta página si quieres consultar el pedido después:
+    <span class="enlace-texto">/pedido/{{ pedido.id }}</span>.
+  </p>
+</section>
+{% endblock %}

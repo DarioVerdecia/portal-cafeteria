@@ -1,0 +1,5 @@
+<nav class="panel-nav" aria-label="Secciones del panel">
+  <a href="{{ url_for('panel') }}" class="{{ 'activo' if activo == 'resumen' }}">Resumen</a>
+  <a href="{{ url_for('panel_pedidos') }}" class="{{ 'activo' if activo == 'pedidos' }}">Pedidos</a>
+  <a href="{{ url_for('panel_productos') }}" class="{{ 'activo' if activo == 'productos' }}">Productos</a>
+</nav>
