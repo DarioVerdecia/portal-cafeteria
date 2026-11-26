@@ -6,6 +6,7 @@ productos de `datos.py`. Para empezar de cero basta con borrar el archivo
 """
 
 import os
+import secrets
 import sqlite3
 from datetime import datetime
 
@@ -52,6 +53,11 @@ CREATE TABLE IF NOT EXISTS lineas (
 
 CREATE INDEX IF NOT EXISTS pedidos_por_estado ON pedidos (estado, creado);
 CREATE INDEX IF NOT EXISTS lineas_por_pedido ON lineas (pedido_id);
+
+CREATE TABLE IF NOT EXISTS ajustes (
+    clave TEXT PRIMARY KEY,
+    valor TEXT NOT NULL
+);
 """
 
 
@@ -90,3 +96,64 @@ def inicializar():
         bd.commit()
     finally:
         bd.close()
+
+
+# --------------------------------------------------------- ajustes internos
+
+
+def leer_ajuste(nombre):
+    """Valor guardado en la tabla de ajustes, o None si no existe."""
+    bd = conectar()
+    try:
+        fila = bd.execute(
+            "SELECT valor FROM ajustes WHERE clave = ?", (nombre,)
+        ).fetchone()
+        return fila["valor"] if fila else None
+    finally:
+        bd.close()
+
+
+def guardar_ajuste(nombre, valor):
+    """Crea o actualiza un ajuste."""
+    bd = conectar()
+    try:
+        with bd:
+            bd.execute(
+                """
+                INSERT INTO ajustes (clave, valor) VALUES (?, ?)
+                ON CONFLICT (clave) DO UPDATE SET valor = excluded.valor
+                """,
+                (nombre, valor),
+            )
+    finally:
+        bd.close()
+
+
+def secreto_sesion():
+    """Clave con la que Flask firma la cookie de sesión.
+
+    Se crea una vez y se guarda en la base para que las sesiones sobrevivan a
+    los reinicios. El INSERT OR IGNORE evita que dos procesos recién
+    arrancados generen secretos distintos.
+    """
+    bd = conectar()
+    try:
+        with bd:
+            bd.execute(
+                "INSERT OR IGNORE INTO ajustes (clave, valor) VALUES ('secreto_sesion', ?)",
+                (secrets.token_hex(32),),
+            )
+        return bd.execute(
+            "SELECT valor FROM ajustes WHERE clave = 'secreto_sesion'"
+        ).fetchone()["valor"]
+    finally:
+        bd.close()
+
+
+def clave_guardada():
+    """Hash de la contraseña del panel, o None si todavía no se ha creado."""
+    return leer_ajuste("panel_clave")
+
+
+def guardar_clave(hash_clave):
+    guardar_ajuste("panel_clave", hash_clave)

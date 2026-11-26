@@ -6,6 +6,11 @@ JavaScript, sin dependencias, sin frameworks y sin proceso de compilación.
 La idea es que sirva como plantilla para cualquier negocio pequeño: se cambian los
 datos de un solo archivo y el sitio queda listo para entregar a un cliente.
 
+El repositorio tiene dos versiones del mismo negocio: el sitio estático que se
+publica en GitHub Pages y la aplicación con servidor en `app/` (Python, Flask y
+SQLite), que guarda los pedidos y añade un panel protegido con contraseña. La
+aplicación se explica en `app/README.md`.
+
 ![Portada del sitio](docs/capturas/inicio.png)
 
 ## Qué incluye
@@ -52,6 +57,7 @@ portal-cafeteria/
 ├── style.css           estilos, temas claro/oscuro y diseño adaptable
 ├── datos.js            negocio, categorías y productos  ← se edita para cada cliente
 ├── script.js           carta interactiva, carrito y pedido
+├── app/                aplicación con servidor (Flask + SQLite)
 └── docs/capturas/      imágenes usadas en este README
 ```
 
@@ -81,6 +87,9 @@ cubanos. Para cambiar los textos de la portada, los servicios o el horario se ed
 
 ## Cómo se envía el pedido
 
+Esta sección describe el sitio estático. La aplicación de `app/` guarda el
+pedido en SQLite y deja WhatsApp como opción secundaria.
+
 No hay servidor ni base de datos. Al confirmar, el sitio arma un mensaje de texto y abre
 un enlace `https://wa.me/<número>?text=<mensaje>`. El cliente termina la conversación en
 WhatsApp, que es lo que ya usan la mayoría de los negocios pequeños.
@@ -92,9 +101,10 @@ de contratar desde Cuba.
 ## Próximas mejoras
 
 - Galería de fotos de los productos (las imágenes no están incluidas).
-- Panel de administración para editar la carta sin tocar el código (siguiente etapa:
-  Python con base de datos).
-- Guardar los pedidos en una base de datos en lugar de depender de WhatsApp.
+- Publicar la aplicación con servidor que ya está en `app/`, con su panel y su
+  contraseña, en un hosting que permita Python y SQLite.
+- Decidir si la aplicación sustituye al sitio estático o si las dos versiones
+  conviven; ahora mantienen copias separadas de los datos.
 - Pasarela de pago, cuando el cliente tenga una cuenta que funcione desde su país.
 
 ## Autor

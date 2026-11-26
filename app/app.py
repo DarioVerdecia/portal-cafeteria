@@ -3,13 +3,15 @@
 Etapa 2 del proyecto. La carta y los pedidos viven en SQLite; el panel permite
 editar productos y seguir los pedidos.
 
-Sin acceso con contraseña todavía (decisión del 24 de noviembre): el servidor
-escucha solo en 127.0.0.1 y el panel avisa de que es de uso local.
+El panel está protegido con una sola contraseña, creada en la primera visita y
+guardada como hash en la base. La sesión va en una cookie firmada.
 """
 
+import hashlib
+import os
 import re
 import unicodedata
-from datetime import datetime
+from datetime import datetime, timedelta
 from urllib.parse import quote
 
 from flask import (
@@ -19,11 +21,17 @@ from flask import (
     redirect,
     render_template,
     request,
+    session,
     url_for,
 )
+from werkzeug.security import check_password_hash, generate_password_hash
 
 import db
 from datos import CATEGORIAS, NEGOCIO
+
+CLAVE_MINIMA = 8
+DIAS_SESION = 7
+RUTAS_SIN_CLAVE = {"entrar", "crear_clave"}
 
 ESTADOS = {
     "nuevo": "Nuevo",
@@ -96,6 +104,33 @@ def volver_al_panel(formulario, por_defecto):
     """Regresa a la página de origen del formulario, sin salir del panel."""
     volver = (formulario.get("volver") or "").strip()
     return volver if volver.startswith("/panel") else url_for(por_defecto)
+
+
+def huella_clave(hash_clave):
+    """Identifica la contraseña vigente dentro de la cookie de sesión.
+
+    Al cambiarla, las sesiones abiertas en otros navegadores dejan de valer.
+    """
+    return hashlib.sha256(hash_clave.encode("utf-8")).hexdigest()[:16]
+
+
+def sesion_iniciada():
+    hash_clave = db.clave_guardada()
+    return bool(hash_clave) and session.get("panel") == huella_clave(hash_clave)
+
+
+def validar_clave(clave, repetir, actual=None):
+    """Devuelve la lista de errores de una contraseña nueva."""
+    errores = []
+    if len(clave) < CLAVE_MINIMA:
+        errores.append("La contraseña tiene que tener al menos 8 caracteres.")
+    elif len(clave) > 128:
+        errores.append("La contraseña no puede pasar de 128 caracteres.")
+    if repetir is not None and clave != repetir:
+        errores.append("Las dos contraseñas no coinciden.")
+    if actual is not None and clave == actual:
+        errores.append("La contraseña nueva tiene que ser distinta de la actual.")
+    return errores
 
 
 def leer_formulario_producto():
@@ -257,6 +292,30 @@ def crear_app():
     app = Flask(__name__)
     db.inicializar()
 
+    app.config.update(
+        SECRET_KEY=db.secreto_sesion(),
+        SESSION_COOKIE_NAME="cafeteria_panel",
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        # En local se sirve por http; al publicar con https se activa con
+        # CAFETERIA_HTTPS=1 para que la cookie no viaje sin cifrar.
+        SESSION_COOKIE_SECURE=os.environ.get("CAFETERIA_HTTPS") == "1",
+        PERMANENT_SESSION_LIFETIME=timedelta(days=DIAS_SESION),
+    )
+
+    @app.before_request
+    def proteger_panel():
+        """Pide contraseña en todo /panel salvo las páginas de acceso."""
+        if not request.path.startswith("/panel"):
+            return None
+        if request.endpoint in RUTAS_SIN_CLAVE:
+            return None
+        if db.clave_guardada() is None:
+            return redirect(url_for("crear_clave"))
+        if not sesion_iniciada():
+            return redirect(url_for("entrar"))
+        return None
+
     @app.template_filter("precio")
     def filtro_precio(valor):
         return formato_precio(valor)
@@ -280,6 +339,7 @@ def crear_app():
             "categoria_nombre": {
                 categoria["id"]: categoria["nombre"] for categoria in CATEGORIAS
             },
+            "sesion_iniciada": sesion_iniciada(),
         }
 
     @app.get("/")
@@ -387,6 +447,76 @@ def crear_app():
         return render_template(
             "pedido.html", pedido=pedido, lineas=lineas, enlace_whatsapp=enlace
         )
+
+    # ------------------------------------------------------- acceso al panel
+
+    @app.route("/panel/crear-clave", methods=["GET", "POST"])
+    def crear_clave():
+        """Primera visita: el dueño define la contraseña del panel."""
+        if db.clave_guardada() is not None:
+            return redirect(url_for("entrar"))
+
+        errores = []
+        if request.method == "POST":
+            clave = request.form.get("clave", "")
+            repetir = request.form.get("repetir", "")
+            errores = validar_clave(clave, repetir)
+            if not errores:
+                hash_clave = generate_password_hash(clave)
+                db.guardar_clave(hash_clave)
+                session.clear()
+                session["panel"] = huella_clave(hash_clave)
+                session.permanent = True
+                return redirect(url_for("panel"))
+
+        return render_template("panel_clave.html", modo="crear", errores=errores)
+
+    @app.route("/panel/entrar", methods=["GET", "POST"])
+    def entrar():
+        if db.clave_guardada() is None:
+            return redirect(url_for("crear_clave"))
+        if sesion_iniciada():
+            return redirect(url_for("panel"))
+
+        error = None
+        if request.method == "POST":
+            clave = request.form.get("clave", "")
+            hash_clave = db.clave_guardada()
+            if check_password_hash(hash_clave, clave):
+                session.clear()
+                session["panel"] = huella_clave(hash_clave)
+                session.permanent = True
+                return redirect(url_for("panel"))
+            error = "La contraseña no es correcta."
+
+        return render_template("panel_entrar.html", error=error)
+
+    @app.route("/panel/clave", methods=["GET", "POST"])
+    def cambiar_clave():
+        errores = []
+        if request.method == "POST":
+            actual = request.form.get("actual", "")
+            clave = request.form.get("clave", "")
+            repetir = request.form.get("repetir", "")
+            hash_clave = db.clave_guardada()
+
+            if not check_password_hash(hash_clave, actual):
+                errores.append("La contraseña actual no es correcta.")
+            else:
+                errores = validar_clave(clave, repetir, actual)
+                if not errores:
+                    hash_nueva = generate_password_hash(clave)
+                    db.guardar_clave(hash_nueva)
+                    session["panel"] = huella_clave(hash_nueva)
+                    session.permanent = True
+                    return redirect(url_for("cambiar_clave", guardado="1"))
+
+        return render_template("panel_clave.html", modo="cambiar", errores=errores)
+
+    @app.post("/panel/salir")
+    def salir():
+        session.clear()
+        return redirect(url_for("entrar"))
 
     # ------------------------------------------------------------- el panel
 

@@ -2,4 +2,10 @@
   <a href="{{ url_for('panel') }}" class="{{ 'activo' if activo == 'resumen' }}">Resumen</a>
   <a href="{{ url_for('panel_pedidos') }}" class="{{ 'activo' if activo == 'pedidos' }}">Pedidos</a>
   <a href="{{ url_for('panel_productos') }}" class="{{ 'activo' if activo == 'productos' }}">Productos</a>
+  <div class="panel-nav-fin">
+    <a href="{{ url_for('cambiar_clave') }}" class="{{ 'activo' if activo == 'clave' }}">Contraseña</a>
+    <form method="post" action="{{ url_for('salir') }}">
+      <button class="boton-mini" type="submit">Salir</button>
+    </form>
+  </div>
 </nav>

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% if modo == 'cambiar' %}{% set activo = 'clave' %}{% endif %}
+
+{% block titulo %}{{ 'Cambiar contraseña' if modo == 'cambiar' else 'Crear la contraseña' }} · Cafetería{% endblock %}
+
+{% block contenido %}
+<section class="panel panel-angosto">
+  <header class="panel-cabecera">
+    <div>
+      <p class="sobrelinea">
+        {% if modo == 'cambiar' %}
+          <a class="enlace" href="{{ url_for('panel') }}">Panel del dueño</a>
+        {% else %}
+          Panel del dueño
+        {% endif %}
+      </p>
+      <h1>{{ 'Cambiar contraseña' if modo == 'cambiar' else 'Crea la contraseña' }}</h1>
+    </div>
+  </header>
+
+  {% if modo == 'cambiar' %}
+    {% include "_panel_nav.html" %}
+    <p class="dato-suave">
+      Al cambiarla, las sesiones abiertas en otros navegadores dejarán de valer.
+    </p>
+  {% else %}
+    <p class="dato-suave">
+      Es la primera vez que se abre el panel. Define una contraseña: se guarda
+      cifrada en la base de datos y se pedirá en cada visita.
+    </p>
+  {% endif %}
+
+  {% if request.args.get('guardado') %}
+    <p class="aviso-ok" role="status">Contraseña cambiada.</p>
+  {% endif %}
+
+  {% if errores %}
+    <ul class="aviso-error" role="alert">
+      {% for error in errores %}
+        <li>{{ error }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <form class="formulario formulario-panel" method="post">
+    {% if modo == 'cambiar' %}
+      <div class="campo">
+        <label for="actual">Contraseña actual</label>
+        <input id="actual" name="actual" type="password" required autofocus
+               maxlength="128" autocomplete="current-password">
+      </div>
+    {% endif %}
+
+    <div class="campo">
+      <label for="clave">Contraseña nueva</label>
+      <input id="clave" name="clave" type="password" required
+             minlength="8" maxlength="128" autocomplete="new-password"
+             {{ 'autofocus' if modo == 'crear' }}>
+    </div>
+
+    <div class="campo">
+      <label for="repetir">Repite la contraseña nueva</label>
+      <input id="repetir" name="repetir" type="password" required
+             minlength="8" maxlength="128" autocomplete="new-password">
+    </div>
+
+    <p class="formulario-pie">Al menos 8 caracteres.</p>
+
+    <div class="acciones">
+      <button class="boton boton-fuerte" type="submit">
+        {{ 'Guardar contraseña' if modo == 'cambiar' else 'Crear contraseña' }}
+      </button>
+      <a class="boton boton-suave"
+         href="{{ url_for('panel') if modo == 'cambiar' else url_for('carta') }}">
+        Cancelar
+      </a>
+    </div>
+  </form>
+</section>
+{% endblock %}
