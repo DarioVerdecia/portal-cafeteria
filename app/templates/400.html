@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block titulo %}Solicitud no válida · Cafetería{% endblock %}
+
+{% block contenido %}
+<section class="confirmacion">
+  <p class="sobrelinea">Error 400</p>
+  <h1>El formulario no se pudo comprobar</h1>
+  <p class="entrada">
+    La página estuvo abierta demasiado tiempo o la sesión cambió mientras
+    estaba abierta. Vuelve a cargarla e inténtalo otra vez.
+  </p>
+  <div class="acciones">
+    <a class="boton boton-fuerte" href="{{ url_for('panel') }}">Volver al panel</a>
+    <a class="boton boton-suave" href="{{ url_for('carta') }}">Ir a la carta</a>
+  </div>
+</section>
+{% endblock %}

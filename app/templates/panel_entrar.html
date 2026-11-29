@@ -22,6 +22,7 @@
   {% endif %}
 
   <form class="formulario formulario-panel" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="campo">
       <label for="clave">Contraseña</label>
       <input id="clave" name="clave" type="password" required autofocus

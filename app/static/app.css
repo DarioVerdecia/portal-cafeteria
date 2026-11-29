@@ -291,6 +291,7 @@ h1 {
   font-family: var(--sans);
   font-size: 0.9rem;
   color: var(--texto-suave);
+  overflow-wrap: anywhere;
 }
 
 /* ===== Contenido y portada ===== */

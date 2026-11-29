@@ -55,6 +55,7 @@
                 {% if pedido.estado != 'entregado' %}
                   <form method="post"
                         action="{{ url_for('cambiar_estado', pedido_id=pedido.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <input type="hidden" name="estado" value="entregado">
                     <input type="hidden" name="volver" value="{{ request.full_path }}">
                     <button class="boton-mini" type="submit">Entregado</button>

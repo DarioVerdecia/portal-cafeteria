@@ -5,6 +5,7 @@
   <div class="panel-nav-fin">
     <a href="{{ url_for('cambiar_clave') }}" class="{{ 'activo' if activo == 'clave' }}">Contraseña</a>
     <form method="post" action="{{ url_for('salir') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button class="boton-mini" type="submit">Salir</button>
     </form>
   </div>

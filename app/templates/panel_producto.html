@@ -25,6 +25,7 @@
   {% endif %}
 
   <form class="formulario formulario-panel" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="campo">
       <label for="nombre">Nombre</label>
       <input id="nombre" name="nombre" maxlength="80" required

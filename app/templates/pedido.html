@@ -62,8 +62,9 @@
   </div>
 
   <p class="nota-pie">
-    Guarda esta página si quieres consultar el pedido después:
-    <span class="enlace-texto">/pedido/{{ pedido.id }}</span>.
+    Guarda este enlace para consultar el pedido después. Es privado: no lo
+    compartas con otras personas.<br>
+    <span class="enlace-texto">{{ url_for('ver_pedido', codigo=pedido.codigo, _external=True) }}</span>
   </p>
 </section>
 {% endblock %}

@@ -4,12 +4,18 @@ Etapa 2 del proyecto. La carta y los pedidos viven en SQLite; el panel permite
 editar productos y seguir los pedidos.
 
 El panel está protegido con una sola contraseña, creada en la primera visita y
-guardada como hash en la base. La sesión va en una cookie firmada.
+guardada como hash en la base. La sesión va en una cookie firmada. Los
+formularios del panel llevan un token CSRF y el acceso se bloquea unos minutos
+después de varios fallos seguidos.
 """
 
 import hashlib
+import hmac
 import os
 import re
+import secrets
+import threading
+import time
 import unicodedata
 from datetime import datetime, timedelta
 from urllib.parse import quote
@@ -32,6 +38,9 @@ from datos import CATEGORIAS, NEGOCIO
 CLAVE_MINIMA = 8
 DIAS_SESION = 7
 RUTAS_SIN_CLAVE = {"entrar", "crear_clave"}
+INTENTOS_MAXIMOS = 5
+MINUTOS_BLOQUEO = 15
+SEGUNDOS_BLOQUEO = MINUTOS_BLOQUEO * 60
 
 ESTADOS = {
     "nuevo": "Nuevo",
@@ -117,6 +126,78 @@ def huella_clave(hash_clave):
 def sesion_iniciada():
     hash_clave = db.clave_guardada()
     return bool(hash_clave) and session.get("panel") == huella_clave(hash_clave)
+
+
+# ---------------------------------------------------------------- seguridad
+
+
+def csrf_token():
+    """Token del formulario, guardado en la sesión."""
+    token = session.get("csrf")
+    if not token:
+        token = secrets.token_urlsafe(32)
+        session["csrf"] = token
+    return token
+
+
+def csrf_valido():
+    esperado = session.get("csrf", "")
+    recibido = request.form.get("csrf_token") or request.headers.get("X-CSRF-Token", "")
+    return bool(esperado) and hmac.compare_digest(esperado, recibido)
+
+
+_intentos = {}
+_candado = threading.Lock()
+
+
+def ip_cliente():
+    return request.remote_addr or "desconocida"
+
+
+def segundos_bloqueo(ip):
+    """Segundos que le quedan a un cliente bloqueado (0 si puede probar)."""
+    with _candado:
+        registro = _intentos.get(ip)
+        if registro is None or not registro["hasta"]:
+            return 0
+        restante = registro["hasta"] - time.monotonic()
+        if restante <= 0:
+            _intentos.pop(ip, None)
+            return 0
+        return int(restante) + 1
+
+
+def anotar_fallo(ip):
+    """Suma un fallo y bloquea al cliente al llegar al máximo."""
+    with _candado:
+        ahora = time.monotonic()
+        registro = _intentos.setdefault(ip, {"fallos": [], "hasta": 0.0})
+        if registro["hasta"]:
+            return
+        registro["fallos"] = [
+            momento
+            for momento in registro["fallos"]
+            if ahora - momento < SEGUNDOS_BLOQUEO
+        ]
+        registro["fallos"].append(ahora)
+        if len(registro["fallos"]) >= INTENTOS_MAXIMOS:
+            registro["hasta"] = ahora + SEGUNDOS_BLOQUEO
+            registro["fallos"] = []
+
+
+def olvidar_fallos(ip):
+    with _candado:
+        _intentos.pop(ip, None)
+
+
+def aviso_bloqueo(segundos):
+    minutos = max(1, -(-segundos // 60))
+    if minutos == 1:
+        return "Demasiados intentos fallidos. Espera 1 minuto antes de volver a probar."
+    return (
+        "Demasiados intentos fallidos. Espera %d minutos antes de volver a probar."
+        % minutos
+    )
 
 
 def validar_clave(clave, repetir, actual=None):
@@ -305,16 +386,29 @@ def crear_app():
 
     @app.before_request
     def proteger_panel():
-        """Pide contraseña en todo /panel salvo las páginas de acceso."""
+        """Pide contraseña y token en todo /panel salvo las páginas de acceso."""
         if not request.path.startswith("/panel"):
             return None
+
         if request.endpoint in RUTAS_SIN_CLAVE:
+            if request.method == "POST" and not csrf_valido():
+                abort(400)
             return None
+
         if db.clave_guardada() is None:
             return redirect(url_for("crear_clave"))
         if not sesion_iniciada():
             return redirect(url_for("entrar"))
+        if request.method == "POST" and not csrf_valido():
+            abort(400)
         return None
+
+    @app.after_request
+    def sin_cache_privado(respuesta):
+        """Evita que el navegador guarde páginas con datos de clientes."""
+        if request.path.startswith("/panel") or request.path.startswith("/pedido/"):
+            respuesta.headers["Cache-Control"] = "no-store"
+        return respuesta
 
     @app.template_filter("precio")
     def filtro_precio(valor):
@@ -340,6 +434,7 @@ def crear_app():
                 categoria["id"]: categoria["nombre"] for categoria in CATEGORIAS
             },
             "sesion_iniciada": sesion_iniciada(),
+            "csrf_token": csrf_token,
         }
 
     @app.get("/")
@@ -381,16 +476,19 @@ def crear_app():
             return jsonify(error=str(error)), 400
 
         total = sum(linea["producto"]["precio"] * linea["cantidad"] for linea in lineas)
+        codigo = db.codigo_nuevo()
 
         bd = db.conectar()
         try:
             with bd:
                 cursor = bd.execute(
                     """
-                    INSERT INTO pedidos (creado, nombre, telefono, entrega, direccion, nota, total)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO pedidos
+                        (codigo, creado, nombre, telefono, entrega, direccion, nota, total)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
+                        codigo,
                         db.ahora(),
                         pedido["nombre"],
                         pedido["telefono"],
@@ -420,18 +518,21 @@ def crear_app():
         finally:
             bd.close()
 
-        return jsonify(id=pedido_id, total=total), 201
+        return jsonify(id=pedido_id, codigo=codigo, total=total), 201
 
-    @app.get("/pedido/<int:pedido_id>")
-    def ver_pedido(pedido_id):
+    @app.get("/pedido/<codigo>")
+    def ver_pedido(codigo):
         bd = db.conectar()
         try:
             pedido = bd.execute(
-                "SELECT * FROM pedidos WHERE id = ?", (pedido_id,)
+                "SELECT * FROM pedidos WHERE codigo = ?", (codigo,)
             ).fetchone()
-            lineas = bd.execute(
-                "SELECT * FROM lineas WHERE pedido_id = ? ORDER BY id", (pedido_id,)
-            ).fetchall()
+            lineas = []
+            if pedido is not None:
+                lineas = bd.execute(
+                    "SELECT * FROM lineas WHERE pedido_id = ? ORDER BY id",
+                    (pedido["id"],),
+                ).fetchall()
         finally:
             bd.close()
 
@@ -480,13 +581,32 @@ def crear_app():
 
         error = None
         if request.method == "POST":
+            ip = ip_cliente()
+            espera = segundos_bloqueo(ip)
+            if espera:
+                return (
+                    render_template("panel_entrar.html", error=aviso_bloqueo(espera)),
+                    429,
+                    {"Retry-After": str(espera)},
+                )
+
             clave = request.form.get("clave", "")
             hash_clave = db.clave_guardada()
             if check_password_hash(hash_clave, clave):
+                olvidar_fallos(ip)
                 session.clear()
                 session["panel"] = huella_clave(hash_clave)
                 session.permanent = True
                 return redirect(url_for("panel"))
+
+            anotar_fallo(ip)
+            espera = segundos_bloqueo(ip)
+            if espera:
+                return (
+                    render_template("panel_entrar.html", error=aviso_bloqueo(espera)),
+                    429,
+                    {"Retry-After": str(espera)},
+                )
             error = "La contraseña no es correcta."
 
         return render_template("panel_entrar.html", error=error)
@@ -740,6 +860,10 @@ def crear_app():
             es_nuevo=False,
         )
 
+    @app.errorhandler(400)
+    def solicitud_invalida(error):
+        return render_template("400.html"), 400
+
     @app.errorhandler(404)
     def no_encontrado(error):
         return render_template("404.html"), 404
@@ -751,5 +875,5 @@ app = crear_app()
 
 
 if __name__ == "__main__":
-    # Solo local: el panel no tiene contraseña todavía.
+    # Solo local: el panel tiene contraseña, pero el servidor no debe exponerse.
     app.run(host="127.0.0.1", port=5000, debug=True)

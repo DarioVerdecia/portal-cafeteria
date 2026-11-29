@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS productos (
 
 CREATE TABLE IF NOT EXISTS pedidos (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    codigo     TEXT,
     creado     TEXT NOT NULL,
     nombre     TEXT NOT NULL,
     telefono   TEXT NOT NULL,
@@ -74,6 +75,11 @@ def ahora():
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
+def codigo_nuevo():
+    """Código aleatorio que hace privada la URL de un pedido."""
+    return secrets.token_urlsafe(9)
+
+
 def sembrar(bd):
     """Llena la carta con el catálogo inicial. Solo se llama si está vacía."""
     bd.executemany(
@@ -85,11 +91,39 @@ def sembrar(bd):
     )
 
 
+def _migrar_codigos(bd):
+    """Añade el código privado a los pedidos creados antes de esta versión."""
+    columnas = {fila["name"] for fila in bd.execute("PRAGMA table_info(pedidos)")}
+    if "codigo" not in columnas:
+        bd.execute("ALTER TABLE pedidos ADD COLUMN codigo TEXT")
+
+    usados = {
+        fila["codigo"]
+        for fila in bd.execute("SELECT codigo FROM pedidos WHERE codigo IS NOT NULL")
+    }
+    pendientes = bd.execute(
+        "SELECT id FROM pedidos WHERE codigo IS NULL OR codigo = ''"
+    ).fetchall()
+    for fila in pendientes:
+        codigo = codigo_nuevo()
+        while codigo in usados:
+            codigo = codigo_nuevo()
+        usados.add(codigo)
+        bd.execute(
+            "UPDATE pedidos SET codigo = ? WHERE id = ?", (codigo, fila["id"])
+        )
+
+    bd.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS pedidos_por_codigo ON pedidos (codigo)"
+    )
+
+
 def inicializar():
     """Crea el esquema si falta y siembra la carta la primera vez."""
     bd = conectar()
     try:
         bd.executescript(ESQUEMA)
+        _migrar_codigos(bd)
         vacia = bd.execute("SELECT COUNT(*) FROM productos").fetchone()[0] == 0
         if vacia:
             sembrar(bd)

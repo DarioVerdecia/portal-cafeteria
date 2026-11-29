@@ -54,6 +54,7 @@
               <a class="enlace" href="{{ url_for('editar_producto', producto_id=producto.id) }}">Editar</a>
               <form method="post"
                     action="{{ url_for('alternar_visible', producto_id=producto.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="volver" value="{{ url_for('panel_productos') }}">
                 <button class="boton-mini" type="submit">
                   {{ 'Ocultar' if producto.visible else 'Mostrar' }}

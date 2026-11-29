@@ -298,7 +298,7 @@
           // Nada que limpiar si el navegador no guarda.
         }
 
-        window.location.href = "/pedido/" + resultado.cuerpo.id;
+        window.location.href = "/pedido/" + encodeURIComponent(resultado.cuerpo.codigo);
       })
       .catch(function (error) {
         mostrarAviso(error.message || "No se pudo enviar el pedido. Revisa la conexión.");
