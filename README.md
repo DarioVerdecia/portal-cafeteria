@@ -101,8 +101,9 @@ de contratar desde Cuba.
 ## Próximas mejoras
 
 - Galería de fotos de los productos (las imágenes no están incluidas).
-- Publicar la aplicación con servidor que ya está en `app/`, con su panel y su
-  contraseña, en un hosting que permita Python y SQLite.
+- Publicar la aplicación con servidor que ya está en `app/`, con su panel, su
+  contraseña y enlaces privados de pedido, en un hosting que permita Python y
+  SQLite. La guía está en `app/README.md`.
 - Decidir si la aplicación sustituye al sitio estático o si las dos versiones
   conviven; ahora mantienen copias separadas de los datos.
 - Pasarela de pago, cuando el cliente tenga una cuenta que funcione desde su país.

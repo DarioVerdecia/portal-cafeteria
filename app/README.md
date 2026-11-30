@@ -82,6 +82,60 @@ app\.venv\Scripts\python.exe app\reset_clave.py
 - Al iniciar sesión se renueva la sesión y el token CSRF. Al cambiar la contraseña,
   las demás sesiones abiertas dejan de valer.
 
+## Publicar en un hosting
+
+La aplicación necesita un hosting que ejecute Python y permita escribir un archivo
+SQLite. PythonAnywhere tiene un plan gratuito sin tarjeta y encaja con estas piezas.
+Los pasos aproximados son:
+
+1. Sube el repositorio a GitHub cuando decidas publicar, o sube una copia en zip
+   desde la pestaña **Files** del hosting.
+2. Crea un entorno virtual e instala las dependencias (elige la versión de Python
+   que ofrezca el hosting):
+
+   ```
+   mkvirtualenv --python=/usr/bin/python3.13 cafeteria
+   pip install -r ~/portal-cafeteria/app/requirements.txt
+   ```
+
+3. En **Web → Add a new web app**, elige **Manual configuration**, la misma versión
+   de Python y el entorno virtual que creaste.
+4. Edita el archivo WSGI del hosting y deja esto antes de la aplicación:
+
+   ```python
+   import os
+   import sys
+
+   sys.path.insert(0, "/home/TU_USUARIO/portal-cafeteria/app")
+   os.environ["CAFETERIA_HTTPS"] = "1"
+   os.environ["CAFETERIA_PROXY"] = "1"
+
+   from wsgi import application
+   ```
+
+   `CAFETERIA_HTTPS` marca la cookie de sesión como segura. `CAFETERIA_PROXY` hace
+   que el límite de intentos lea la IP real del cliente y que los enlaces externos
+   usen HTTPS; solo debe activarse detrás del proxy del hosting.
+5. Opcional: en **Static files**, asigna `/static/` a
+   `/home/TU_USUARIO/portal-cafeteria/app/static` para que el hosting sirva los
+   archivos estáticos sin pasar por Flask.
+6. Recarga la aplicación. La primera vez se crea `app/cafeteria.db`.
+7. Define la contraseña antes de abrir el panel al público. Puedes hacerlo desde
+   una consola del hosting:
+
+   ```
+   cd ~/portal-cafeteria
+   ~/.virtualenvs/cafeteria/bin/python app/reset_clave.py
+   ```
+
+   Si no, la primera persona que abra `/panel` podrá crearla.
+8. Comprueba que el enlace privado de un pedido de prueba abre con HTTPS y que el
+   panel pide la contraseña.
+
+La base SQLite es un solo archivo (`app/cafeteria.db`): para respaldarla basta con
+descargarla desde **Files**. El plan gratuito de PythonAnywhere tiene una sola
+aplicación web y un límite de CPU, suficiente para una demostración.
+
 ## Decisiones de esta etapa
 
 - **Una sola contraseña de administrador.** No hay registro de usuarios ni
@@ -100,3 +154,7 @@ app\.venv\Scripts\python.exe app\reset_clave.py
   los resúmenes no se puedan leer probando números consecutivos.
 - **CSRF y límite de intentos.** Se añadieron en la misma fecha, antes de publicar
   la aplicación en un hosting.
+- **Preparación para publicar.** También el 29 de noviembre se añadió `wsgi.py`, el
+  soporte opcional de proxy (`CAFETERIA_PROXY=1`) y cabeceras básicas de seguridad.
+  La guía de PythonAnywhere está más arriba; la cuenta y el despliegue quedan
+  pendientes de su decisión.

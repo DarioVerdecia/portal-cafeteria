@@ -30,6 +30,7 @@ from flask import (
     session,
     url_for,
 )
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import db
@@ -384,6 +385,12 @@ def crear_app():
         PERMANENT_SESSION_LIFETIME=timedelta(days=DIAS_SESION),
     )
 
+    if os.environ.get("CAFETERIA_PROXY") == "1":
+        # Detrás del proxy del hosting: una capa de confianza para leer la IP
+        # real del cliente y el esquema HTTPS. No activar si el servidor está
+        # expuesto directamente, porque esas cabeceras se podrían falsificar.
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
     @app.before_request
     def proteger_panel():
         """Pide contraseña y token en todo /panel salvo las páginas de acceso."""
@@ -404,10 +411,13 @@ def crear_app():
         return None
 
     @app.after_request
-    def sin_cache_privado(respuesta):
-        """Evita que el navegador guarde páginas con datos de clientes."""
+    def cabeceras_seguras(respuesta):
+        """Evita la caché privada y añade cabeceras básicas de seguridad."""
         if request.path.startswith("/panel") or request.path.startswith("/pedido/"):
             respuesta.headers["Cache-Control"] = "no-store"
+        respuesta.headers.setdefault("X-Content-Type-Options", "nosniff")
+        respuesta.headers.setdefault("Referrer-Policy", "same-origin")
+        respuesta.headers.setdefault("X-Frame-Options", "DENY")
         return respuesta
 
     @app.template_filter("precio")
