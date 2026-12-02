@@ -72,6 +72,10 @@
   </header>
 
   <div class="carrito-cuerpo">
+    {% if aviso_inicial %}
+      <p class="aviso" role="alert">{{ aviso_inicial }}</p>
+    {% endif %}
+
     <p class="vacio" id="carrito-vacio">Todavía no has añadido nada.</p>
     <ul class="lineas" id="lineas"></ul>
 
@@ -127,5 +131,8 @@
 {% endblock %}
 
 {% block scripts %}
+  {% if pedido_inicial_presente %}
+    <script type="application/json" id="pedido-inicial">{{ pedido_inicial|tojson }}</script>
+  {% endif %}
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 {% endblock %}

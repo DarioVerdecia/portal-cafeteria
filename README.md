@@ -76,7 +76,8 @@ la página con `Ctrl + Shift + R`.
 
 Todo el contenido editable está en `datos.js`:
 
-- `negocio`: nombre, teléfono, número de WhatsApp y dirección.
+- `negocio`: nombre, teléfono, número de WhatsApp, dirección y `urlPedidos`
+  (dirección de la aplicación; vacía para pedir por WhatsApp).
 - `categorias`: las secciones de la carta.
 - `productos`: nombre, categoría, descripción, precio, etiqueta opcional y una ruta de
   imagen opcional.
@@ -87,16 +88,22 @@ cubanos. Para cambiar los textos de la portada, los servicios o el horario se ed
 
 ## Cómo se envía el pedido
 
-Esta sección describe el sitio estático. La aplicación de `app/` guarda el
-pedido en SQLite y deja WhatsApp como opción secundaria.
+El sitio tiene dos modos, según `negocio.urlPedidos` en `datos.js`:
 
-No hay servidor ni base de datos. Al confirmar, el sitio arma un mensaje de texto y abre
-un enlace `https://wa.me/<número>?text=<mensaje>`. El cliente termina la conversación en
-WhatsApp, que es lo que ya usan la mayoría de los negocios pequeños.
+- **Con la aplicación publicada** (`urlPedidos` con una dirección): el carrito muestra
+  «Continuar en la aplicación» y lleva los productos elegidos al pedido en línea. Allí
+  se confirman los datos y el total, y el pedido queda guardado en SQLite. El enlace
+  «Pedir por WhatsApp» sigue disponible como alternativa.
+- **Sin aplicación** (`urlPedidos` vacío): el sitio funciona solo, como hasta ahora.
+  Al confirmar, arma un mensaje de texto y abre `https://wa.me/<número>?text=<mensaje>`.
+  El cliente termina la conversación en WhatsApp.
 
-Esa decisión es deliberada: permite tener un flujo de pedido completo y real sin depender
-de una pasarela de pagos ni de un servicio de correo, que son las dos cosas más difíciles
-de contratar desde Cuba.
+El puente pasa solo los identificadores y las cantidades (`?items=espresso:2,...`); la
+aplicación vuelve a consultar nombres y precios en su base y descarta lo que ya no esté
+disponible. Así el total que se guarda no depende de lo que diga el navegador.
+
+WhatsApp sigue siendo la opción más sencilla para un negocio pequeño: no necesita
+pasarela de pagos ni servicio de correo, dos cosas difíciles de contratar desde Cuba.
 
 ## Próximas mejoras
 
@@ -104,8 +111,10 @@ de contratar desde Cuba.
 - Publicar la aplicación con servidor que ya está en `app/`, con su panel, su
   contraseña y enlaces privados de pedido, en un hosting que permita Python y
   SQLite. La guía está en `app/README.md`.
-- Decidir si la aplicación sustituye al sitio estático o si las dos versiones
-  conviven; ahora mantienen copias separadas de los datos.
+- Activar el puente del carrito cuando la aplicación tenga dirección: basta con
+  rellenar `negocio.urlPedidos` en `datos.js`.
+- Mantener sincronizadas las dos cartas (`datos.js` y la base de la aplicación)
+  cuando cambien precios o productos; hoy son copias separadas a propósito.
 - Pasarela de pago, cuando el cliente tenga una cuenta que funcione desde su país.
 
 ## Autor

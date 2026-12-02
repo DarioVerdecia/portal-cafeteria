@@ -1342,6 +1342,37 @@ a.dato-fuerte:hover {
   color: var(--acento-fuerte);
 }
 
+.pedido-en-linea {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.pedido-en-linea .nota {
+  text-align: center;
+}
+
+.pedido-whatsapp {
+  border-top: 1px solid var(--borde);
+  padding-top: 0.9rem;
+}
+
+.pedido-whatsapp summary {
+  cursor: pointer;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.2rem 0;
+}
+
+.pedido-whatsapp summary:hover {
+  color: var(--texto);
+}
+
+.pedido-whatsapp[open] summary {
+  margin-bottom: 0.9rem;
+}
+
 .formulario {
   display: flex;
   flex-direction: column;

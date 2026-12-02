@@ -42,6 +42,23 @@ app\.venv\Scripts\python.exe -m pip install -r app\requirements.txt
 | `/panel/productos/nuevo` | Crear un producto. |
 | `/panel/productos/<id>` | Editar un producto. |
 
+`GET /?items=espresso:2,cafe-con-leche:1` precarga el carrito con el pedido que
+llega del sitio estático.
+
+## Pedido desde el sitio estático
+
+El sitio de la raíz puede enviar su carrito a la aplicación. Cuando
+`negocio.urlPedidos` en `datos.js` tiene una dirección, el botón «Continuar en la
+aplicación» abre `/` con los productos en `?items=id:cantidad,...`.
+
+- La aplicación valida cada identificador y cantidad, consulta nombre y precio en
+  SQLite y descarta los productos ocultos o inexistentes. Nunca confía en los
+  precios del navegador.
+- El carrito de la aplicación se reemplaza por el que llega del sitio, se abre el
+  panel y la dirección se limpia para que recargar no repita la operación.
+- Si no queda ningún producto válido, se muestra un aviso y se puede elegir de nuevo.
+- Sin `urlPedidos`, el sitio sigue usando WhatsApp y la aplicación no cambia.
+
 ## Acceso al panel
 
 - La contraseña se crea la primera vez que se abre `/panel`. Se guarda como

@@ -13,6 +13,11 @@ window.DATOS = {
     whatsapp: "5350000000",
     direccion: "22.714272, -83.054655, San Cristóbal, Artemisa",
     coordenadas: { lat: 22.714271977125037, lng: -83.05465482177375 },
+
+    // Dirección de la aplicación de pedidos. Si está vacía, el carrito usa
+    // WhatsApp. En local: "http://127.0.0.1:5000/". En producción, la
+    // dirección del hosting (por ejemplo, "https://usuario.pythonanywhere.com/").
+    urlPedidos: "",
   },
 
   categorias: [

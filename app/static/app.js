@@ -25,40 +25,74 @@
   var direccion = document.getElementById("direccion");
   var radios = formulario.querySelectorAll('input[name="entrega"]');
 
-  var carrito = leer();
-  var abierto = false;
-  var focoAnterior = null;
-
   /* ---------- Almacenamiento ---------- */
+
+  function normalizar(items) {
+    if (!Array.isArray(items)) return [];
+
+    return items
+      .filter(function (item) {
+        return (
+          item &&
+          typeof item.id === "string" &&
+          typeof item.nombre === "string" &&
+          Number.isFinite(item.precio) &&
+          Number.isInteger(item.cantidad) &&
+          item.cantidad > 0
+        );
+      })
+      .map(function (item) {
+        return {
+          id: item.id,
+          nombre: item.nombre,
+          precio: item.precio,
+          cantidad: Math.min(item.cantidad, MAXIMO),
+        };
+      });
+  }
 
   function leer() {
     try {
-      var guardado = JSON.parse(localStorage.getItem(CLAVE) || "[]");
-      if (!Array.isArray(guardado)) return [];
-
-      return guardado
-        .filter(function (item) {
-          return (
-            item &&
-            typeof item.id === "string" &&
-            typeof item.nombre === "string" &&
-            Number.isFinite(item.precio) &&
-            Number.isInteger(item.cantidad) &&
-            item.cantidad > 0
-          );
-        })
-        .map(function (item) {
-          return {
-            id: item.id,
-            nombre: item.nombre,
-            precio: item.precio,
-            cantidad: Math.min(item.cantidad, MAXIMO),
-          };
-        });
+      return normalizar(JSON.parse(localStorage.getItem(CLAVE) || "[]"));
     } catch (error) {
       return [];
     }
   }
+
+  function leerInicial() {
+    var nodo = document.getElementById("pedido-inicial");
+    if (!nodo) return null;
+
+    try {
+      return normalizar(JSON.parse(nodo.textContent || "[]"));
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function limpiarParametro() {
+    if (!window.history || !window.history.replaceState) return;
+
+    try {
+      var url = new URL(window.location.href);
+      url.searchParams.delete("items");
+      window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+    } catch (error) {
+      // Si no se puede limpiar, la dirección se queda como está.
+    }
+  }
+
+  var carrito = leer();
+  var inicial = leerInicial();
+
+  if (inicial !== null) {
+    carrito = inicial;
+    guardar();
+    limpiarParametro();
+  }
+
+  var abierto = false;
+  var focoAnterior = null;
 
   function guardar() {
     try {
@@ -158,7 +192,7 @@
 
   /* ---------- Abrir y cerrar ---------- */
 
-  function abrirCarrito() {
+  function abrirCarrito(enfocar) {
     if (abierto) return;
 
     abierto = true;
@@ -168,7 +202,7 @@
     barra.setAttribute("aria-expanded", "true");
     velo.hidden = false;
     document.body.classList.add("sin-scroll");
-    cerrar.focus();
+    if (enfocar !== false) cerrar.focus();
   }
 
   function cerrarCarrito() {
@@ -383,4 +417,6 @@
 
   ajustarDireccion();
   pintar();
+
+  if (inicial !== null) abrirCarrito(false);
 })();

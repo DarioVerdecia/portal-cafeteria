@@ -351,38 +351,50 @@
           <div><dt>Subtotal</dt><dd id="subtotal">0 CUP</dd></div>
           <div><dt>Entrega</dt><dd>Se acuerda al confirmar</dd></div>
         </dl>
-        <p class="nota">Precios en pesos cubanos. El pedido se confirma por WhatsApp.</p>
+        <p class="nota" id="nota-pedido">Precios en pesos cubanos. El pedido se confirma por WhatsApp.</p>
       </div>
 
-      <form class="formulario" id="form-pedido" novalidate>
-        <div class="campo">
-          <label for="nombre">Tu nombre</label>
-          <input type="text" id="nombre" name="nombre" autocomplete="name" required>
-        </div>
+      <div class="pedido-en-linea" id="pedido-en-linea" hidden>
+        <button class="boton boton-ancho" type="button" id="continuar-aplicacion">
+          Continuar en la aplicación
+        </button>
+        <p class="nota">Allí confirmas tus datos y el total final.</p>
+      </div>
 
-        <div class="campo">
-          <label for="telefono">Teléfono</label>
-          <input type="tel" id="telefono" name="telefono" autocomplete="tel" inputmode="tel" required>
-        </div>
+      <details class="pedido-whatsapp" id="pedido-whatsapp" open>
+        <summary>Pedir por WhatsApp</summary>
 
-        <div class="campo">
-          <label for="entrega">Cómo lo quieres</label>
-          <select id="entrega" name="entrega">
-            <option value="Recoger en la cafetería">Recoger en la cafetería</option>
-            <option value="Envío a domicilio">Envío a domicilio</option>
-          </select>
-        </div>
+        <form class="formulario" id="form-pedido" novalidate>
+          <div class="campo">
+            <label for="nombre">Tu nombre</label>
+            <input type="text" id="nombre" name="nombre" autocomplete="name" required>
+          </div>
 
-        <div class="campo">
-          <label for="nota">Nota para la cocina (opcional)</label>
-          <textarea id="nota" name="nota" rows="2" placeholder="Sin azúcar, pan bien tostado…"></textarea>
-        </div>
+          <div class="campo">
+            <label for="telefono">Teléfono</label>
+            <input type="tel" id="telefono" name="telefono" autocomplete="tel" inputmode="tel" required>
+          </div>
 
-        <p class="error" id="error-pedido" role="alert" hidden></p>
+          <div class="campo">
+            <label for="entrega">Cómo lo quieres</label>
+            <select id="entrega" name="entrega">
+              <option value="Recoger en la cafetería">Recoger en la cafetería</option>
+              <option value="Envío a domicilio">Envío a domicilio</option>
+            </select>
+          </div>
 
-        <button class="boton boton-ancho" type="submit" id="boton-pedido">Enviar pedido por WhatsApp</button>
-        <button class="enlace-boton" type="button" id="vaciar-carrito">Vaciar el carrito</button>
-      </form>
+          <div class="campo">
+            <label for="nota">Nota para la cocina (opcional)</label>
+            <textarea id="nota" name="nota" rows="2" placeholder="Sin azúcar, pan bien tostado…"></textarea>
+          </div>
+
+          <p class="error" id="error-pedido" role="alert" hidden></p>
+
+          <button class="boton boton-ancho" type="submit" id="boton-pedido">Enviar pedido por WhatsApp</button>
+        </form>
+      </details>
+
+      <button class="enlace-boton" type="button" id="vaciar-carrito">Vaciar el carrito</button>
 
       <div class="confirmacion" id="confirmacion" hidden>
         <h3>Pedido preparado</h3>

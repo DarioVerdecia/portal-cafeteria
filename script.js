@@ -7,6 +7,7 @@
 
   var CLAVE_CARRITO = "rincon.carrito.v1";
   var CLAVE_TEMA = "rincon.tema";
+  var MAXIMO = 99;
 
   var GLIFOS = {
     cafes: "#glifo-cafes",
@@ -28,6 +29,10 @@
     items: document.getElementById("carrito-items"),
     carritoVacio: document.getElementById("carrito-vacio"),
     subtotal: document.getElementById("subtotal"),
+    notaPedido: document.getElementById("nota-pedido"),
+    pedidoEnLinea: document.getElementById("pedido-en-linea"),
+    pedidoWhatsapp: document.getElementById("pedido-whatsapp"),
+    continuarAplicacion: document.getElementById("continuar-aplicacion"),
     form: document.getElementById("form-pedido"),
     error: document.getElementById("error-pedido"),
     vaciar: document.getElementById("vaciar-carrito"),
@@ -115,9 +120,13 @@
       if (!Array.isArray(guardado)) return [];
 
       // Se descartan entradas que ya no existan en la carta.
-      return guardado.filter(function (linea) {
-        return linea && buscarProducto(linea.id) && linea.cantidad > 0;
-      });
+      return guardado
+        .filter(function (linea) {
+          return linea && buscarProducto(linea.id) && linea.cantidad > 0;
+        })
+        .map(function (linea) {
+          return { id: linea.id, cantidad: Math.min(linea.cantidad, MAXIMO) };
+        });
     } catch (error) {
       return [];
     }
@@ -323,7 +332,12 @@
       estado.carrito.push({ id: id, cantidad: 1 });
     } else {
       for (var i = 0; i < estado.carrito.length; i++) {
-        if (estado.carrito[i].id === id) estado.carrito[i].cantidad += 1;
+        if (estado.carrito[i].id === id) {
+          estado.carrito[i].cantidad = Math.min(
+            estado.carrito[i].cantidad + 1,
+            MAXIMO
+          );
+        }
       }
     }
 
@@ -344,6 +358,8 @@
 
       if (estado.carrito[i].cantidad <= 0) {
         estado.carrito.splice(i, 1);
+      } else if (estado.carrito[i].cantidad > MAXIMO) {
+        estado.carrito[i].cantidad = MAXIMO;
       }
       break;
     }
@@ -444,7 +460,9 @@
     var vacio = estado.carrito.length === 0;
     elementos.carritoVacio.hidden = !vacio;
     elementos.items.hidden = vacio;
-    elementos.form.hidden = vacio;
+    elementos.pedidoWhatsapp.hidden = vacio;
+    elementos.pedidoEnLinea.hidden = vacio || !NEGOCIO.urlPedidos;
+    elementos.vaciar.hidden = vacio;
 
     var unidades = totalUnidades();
 
@@ -619,6 +637,33 @@
     elementos.confirmacion.hidden = false;
     elementos.confirmacion.scrollIntoView({ block: "nearest", behavior: "smooth" });
     anunciar("Pedido preparado. Se abrió WhatsApp con el resumen.");
+  }
+
+  function irALaAplicacion() {
+    if (!estado.carrito.length || !NEGOCIO.urlPedidos) return;
+
+    var items = estado.carrito
+      .map(function (linea) {
+        return linea.id + ":" + linea.cantidad;
+      })
+      .join(",");
+
+    try {
+      var url = new URL(NEGOCIO.urlPedidos, window.location.href);
+      url.searchParams.set("items", items);
+      window.location.href = url.toString();
+    } catch (error) {
+      anunciar("La dirección de la aplicación no es válida.");
+    }
+  }
+
+  function prepararPedidoEnLinea() {
+    if (!NEGOCIO.urlPedidos) return;
+
+    elementos.pedidoWhatsapp.open = false;
+    elementos.notaPedido.textContent =
+      "Precios en pesos cubanos. El total se confirma en la aplicación.";
+    elementos.continuarAplicacion.addEventListener("click", irALaAplicacion);
   }
 
   function copiarResumen() {
@@ -930,6 +975,7 @@
     crearFiltros();
     pintarCarta();
     pintarCarrito();
+    prepararPedidoEnLinea();
     pintarIconoTema(false);
     pintarHorario();
     prepararRevelados();

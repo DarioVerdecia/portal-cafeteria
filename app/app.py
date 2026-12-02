@@ -340,6 +340,68 @@ def lineas_del_pedido(lineas_json):
     return lineas
 
 
+def leer_pedido_inicial(texto):
+    """Lee el pedido que llega del sitio estático sin fiarse de él.
+
+    El formato es ``id:cantidad,id:cantidad``. Las líneas inválidas se
+    descartan y el nombre y el precio salen siempre de la base. Devuelve las
+    líneas válidas y cuántos productos distintos se quedaron fuera.
+    """
+    if not texto:
+        return [], 0
+
+    cantidades = {}
+    for pieza in texto.split(","):
+        if ":" not in pieza:
+            continue
+
+        producto_id, cantidad_texto = pieza.split(":", 1)
+        producto_id = producto_id.strip()
+        if not re.fullmatch(r"[a-z0-9-]{1,48}", producto_id):
+            continue
+
+        try:
+            cantidad = int(cantidad_texto)
+        except (TypeError, ValueError):
+            continue
+
+        if not 1 <= cantidad <= 99:
+            continue
+
+        cantidades[producto_id] = min(cantidades.get(producto_id, 0) + cantidad, 99)
+
+    if not cantidades:
+        return [], 0
+
+    bd = db.conectar()
+    try:
+        marcadores = ",".join("?" for _ in cantidades)
+        filas = bd.execute(
+            "SELECT id, nombre, precio FROM productos "
+            "WHERE visible = 1 AND id IN (%s)" % marcadores,
+            tuple(cantidades),
+        ).fetchall()
+    finally:
+        bd.close()
+
+    por_id = {fila["id"]: fila for fila in filas}
+    lineas = []
+    for producto_id, cantidad in cantidades.items():
+        fila = por_id.get(producto_id)
+        if fila is None:
+            continue
+        lineas.append(
+            {
+                "id": fila["id"],
+                "nombre": fila["nombre"],
+                "precio": fila["precio"],
+                "cantidad": cantidad,
+            }
+        )
+
+    return lineas, len(cantidades) - len(lineas)
+
+
 def resumen_whatsapp(pedido, lineas):
     """Texto plano del pedido para el botón de WhatsApp."""
     partes = ["Pedido #%d · %s" % (pedido["id"], NEGOCIO["nombre"])]
@@ -450,6 +512,24 @@ def crear_app():
     @app.get("/")
     def carta():
         categoria = request.args.get("categoria", "todos")
+        pedido_inicial, descartados = leer_pedido_inicial(
+            request.args.get("items", "")
+        )
+        pedido_inicial_presente = "items" in request.args
+        aviso_inicial = ""
+
+        if pedido_inicial_presente:
+            if not pedido_inicial:
+                aviso_inicial = (
+                    "No pudimos cargar los productos de ese pedido. "
+                    "Elige de nuevo de la carta."
+                )
+            elif descartados:
+                aviso_inicial = (
+                    "Algunos productos ya no están disponibles; "
+                    "los quitamos del pedido."
+                )
+
         bd = db.conectar()
         try:
             if categoria in IDS_CATEGORIA:
@@ -474,6 +554,9 @@ def crear_app():
             productos=productos,
             categorias=CATEGORIAS,
             categoria=categoria,
+            pedido_inicial=pedido_inicial,
+            pedido_inicial_presente=pedido_inicial_presente,
+            aviso_inicial=aviso_inicial,
         )
 
     @app.post("/api/pedidos")
