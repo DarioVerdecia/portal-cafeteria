@@ -6,10 +6,12 @@ JavaScript, sin dependencias, sin frameworks y sin proceso de compilación.
 La idea es que sirva como plantilla para cualquier negocio pequeño: se cambian los
 datos de un solo archivo y el sitio queda listo para entregar a un cliente.
 
-El repositorio tiene dos versiones del mismo negocio: el sitio estático que se
-publica en GitHub Pages y la aplicación con servidor en `app/` (Python, Flask y
+El repositorio tiene dos versiones del mismo negocio: el sitio estático, pensado
+para GitHub Pages, y la aplicación con servidor en `app/` (Python, Flask y
 SQLite), que guarda los pedidos y añade un panel protegido con contraseña. La
 aplicación se explica en `app/README.md`.
+
+**Demostración en línea:** https://darioverdecia.pythonanywhere.com/
 
 ![Portada del sitio](docs/capturas/inicio.png)
 
@@ -108,11 +110,6 @@ pasarela de pagos ni servicio de correo, dos cosas difíciles de contratar desde
 ## Próximas mejoras
 
 - Galería de fotos de los productos (las imágenes no están incluidas).
-- Publicar la aplicación con servidor que ya está en `app/`, con su panel, su
-  contraseña y enlaces privados de pedido, en un hosting que permita Python y
-  SQLite. La guía está en `app/README.md`.
-- Activar el puente del carrito cuando la aplicación tenga dirección: basta con
-  rellenar `negocio.urlPedidos` en `datos.js`.
 - Mantener sincronizadas las dos cartas (`datos.js` y la base de la aplicación)
   cuando cambien precios o productos; hoy son copias separadas a propósito.
 - Pasarela de pago, cuando el cliente tenga una cuenta que funcione desde su país.

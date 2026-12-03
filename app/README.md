@@ -122,17 +122,22 @@ Los pasos aproximados son:
    ```python
    import os
    import sys
+   import time
 
    sys.path.insert(0, "/home/TU_USUARIO/portal-cafeteria/app")
    os.environ["CAFETERIA_HTTPS"] = "1"
    os.environ["CAFETERIA_PROXY"] = "1"
+   os.environ["TZ"] = "America/Havana"
+   time.tzset()
 
    from wsgi import application
    ```
 
    `CAFETERIA_HTTPS` marca la cookie de sesión como segura. `CAFETERIA_PROXY` hace
    que el límite de intentos lea la IP real del cliente y que los enlaces externos
-   usen HTTPS; solo debe activarse detrás del proxy del hosting.
+   usen HTTPS; solo debe activarse detrás del proxy del hosting. `TZ` y `time.tzset()`
+   hacen que las fechas y el horario del negocio usen la hora local; sin ellas,
+   PythonAnywhere trabaja en UTC.
 5. Opcional: en **Static files**, asigna `/static/` a
    `/home/TU_USUARIO/portal-cafeteria/app/static` para que el hosting sirva los
    archivos estáticos sin pasar por Flask.
@@ -148,6 +153,10 @@ Los pasos aproximados son:
    Si no, la primera persona que abra `/panel` podrá crearla.
 8. Comprueba que el enlace privado de un pedido de prueba abre con HTTPS y que el
    panel pide la contraseña.
+
+El despliegue actual está en **https://darioverdecia.pythonanywhere.com/**. La cuenta
+es `darioverdecia`, el plan es el gratuito Beginner y hay que renovarlo con «Run until
+1 month from today» antes del 2 de enero de 2027.
 
 La base SQLite es un solo archivo (`app/cafeteria.db`): para respaldarla basta con
 descargarla desde **Files**. El plan gratuito de PythonAnywhere tiene una sola
@@ -173,5 +182,6 @@ aplicación web y un límite de CPU, suficiente para una demostración.
   la aplicación en un hosting.
 - **Preparación para publicar.** También el 29 de noviembre se añadió `wsgi.py`, el
   soporte opcional de proxy (`CAFETERIA_PROXY=1`) y cabeceras básicas de seguridad.
-  La guía de PythonAnywhere está más arriba; la cuenta y el despliegue quedan
-  pendientes de su decisión.
+- **Despliegue.** El 3 de diciembre de 2026 la aplicación se publicó en PythonAnywhere,
+  con HTTPS, zona horaria local y los estáticos servidos directamente por el hosting.
+  La guía de PythonAnywhere está más arriba.
