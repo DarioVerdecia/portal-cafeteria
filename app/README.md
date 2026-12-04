@@ -156,7 +156,7 @@ Los pasos aproximados son:
 
 El despliegue actual está en **https://darioverdecia.pythonanywhere.com/**. La cuenta
 es `darioverdecia`, el plan es el gratuito Beginner y hay que renovarlo con «Run until
-1 month from today» antes del 2 de enero de 2027.
+1 month from today» antes del 3 de enero de 2027.
 
 La base SQLite es un solo archivo (`app/cafeteria.db`): para respaldarla basta con
 descargarla desde **Files**. El plan gratuito de PythonAnywhere tiene una sola
