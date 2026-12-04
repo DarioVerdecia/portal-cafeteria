@@ -6,12 +6,13 @@ JavaScript, sin dependencias, sin frameworks y sin proceso de compilación.
 La idea es que sirva como plantilla para cualquier negocio pequeño: se cambian los
 datos de un solo archivo y el sitio queda listo para entregar a un cliente.
 
-El repositorio tiene dos versiones del mismo negocio: el sitio estático, pensado
-para GitHub Pages, y la aplicación con servidor en `app/` (Python, Flask y
-SQLite), que guarda los pedidos y añade un panel protegido con contraseña. La
+El repositorio tiene dos versiones del mismo negocio: el sitio estático,
+publicado en GitHub Pages, y la aplicación con servidor en `app/` (Python, Flask
+y SQLite), que guarda los pedidos y añade un panel protegido con contraseña. La
 aplicación se explica en `app/README.md`.
 
-**Demostración en línea:** https://darioverdecia.pythonanywhere.com/
+**Sitio publicado:** https://darioverdecia.github.io/portal-cafeteria/  
+**Aplicación de pedidos:** https://darioverdecia.pythonanywhere.com/
 
 ![Portada del sitio](docs/capturas/inicio.png)
 
@@ -59,6 +60,7 @@ portal-cafeteria/
 ├── style.css           estilos, temas claro/oscuro y diseño adaptable
 ├── datos.js            negocio, categorías y productos  ← se edita para cada cliente
 ├── script.js           carta interactiva, carrito y pedido
+├── .nojekyll           evita que GitHub Pages procese el sitio con Jekyll
 ├── app/                aplicación con servidor (Flask + SQLite)
 └── docs/capturas/      imágenes usadas en este README
 ```
