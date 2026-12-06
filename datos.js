@@ -34,6 +34,7 @@ window.DATOS = {
       categoria: "cafes",
       descripcion: "Tiro corto e intenso, de tueste oscuro.",
       precio: 150,
+      imagen: "docs/productos/espresso.jpg",
     },
     {
       id: "cafe-con-leche",
@@ -42,6 +43,7 @@ window.DATOS = {
       descripcion: "Espresso con leche vaporizada, en taza de 180 ml.",
       precio: 200,
       etiqueta: "El más pedido",
+      imagen: "docs/productos/cafe-con-leche.jpg",
     },
     {
       id: "capuchino",
@@ -49,6 +51,7 @@ window.DATOS = {
       categoria: "cafes",
       descripcion: "Doble espresso, leche vaporizada y espuma cremosa.",
       precio: 300,
+      imagen: "docs/productos/capuchino.jpg",
     },
     {
       id: "americano",
@@ -56,6 +59,7 @@ window.DATOS = {
       categoria: "cafes",
       descripcion: "Espresso alargado con agua caliente. Suave y largo.",
       precio: 180,
+      imagen: "docs/productos/americano.jpg",
     },
     {
       id: "chocolate",
@@ -63,6 +67,7 @@ window.DATOS = {
       categoria: "cafes",
       descripcion: "Cacao cubano con leche y un toque de canela.",
       precio: 250,
+      imagen: "docs/productos/chocolate.jpg",
     },
     {
       id: "pan-tortilla",
@@ -71,6 +76,7 @@ window.DATOS = {
       descripcion: "Pan de flauta con tortilla de huevo y queso fundido.",
       precio: 300,
       etiqueta: "El más pedido",
+      imagen: "docs/productos/pan-tortilla.jpg",
     },
     {
       id: "sandwich-mixto",
@@ -78,6 +84,7 @@ window.DATOS = {
       categoria: "desayunos",
       descripcion: "Jamón y queso a la plancha, pan tostado por fuera.",
       precio: 350,
+      imagen: "docs/productos/sandwich-mixto.jpg",
     },
     {
       id: "tostada",
@@ -85,6 +92,7 @@ window.DATOS = {
       categoria: "desayunos",
       descripcion: "Dos rebanadas de pan del día, mermelada de guayaba.",
       precio: 200,
+      imagen: "docs/productos/tostada.jpg",
     },
     {
       id: "huevos-fritos",
@@ -92,6 +100,7 @@ window.DATOS = {
       categoria: "desayunos",
       descripcion: "Dos huevos, pan de flauta y café pequeño incluido.",
       precio: 280,
+      imagen: "docs/productos/huevos-fritos.jpg",
     },
     {
       id: "bocadito",
@@ -99,6 +108,7 @@ window.DATOS = {
       categoria: "meriendas",
       descripcion: "Pequeño, para acompañar el café de la tarde.",
       precio: 120,
+      imagen: "docs/productos/bocadito.jpg",
     },
     {
       id: "dulce-dia",
@@ -107,6 +117,7 @@ window.DATOS = {
       descripcion: "Cambia cada día. Pregunta en la barra cuál hay hoy.",
       precio: 200,
       etiqueta: "Recién hecho",
+      imagen: "docs/productos/dulce-dia.jpg",
     },
     {
       id: "tarta-queso",
@@ -114,6 +125,7 @@ window.DATOS = {
       categoria: "meriendas",
       descripcion: "Porción individual, con base de galleta.",
       precio: 280,
+      imagen: "docs/productos/tarta-queso.jpg",
     },
     {
       id: "flan-coco",
@@ -121,6 +133,7 @@ window.DATOS = {
       categoria: "meriendas",
       descripcion: "Receta de la casa, con caramelo oscuro.",
       precio: 250,
+      imagen: "docs/productos/flan-coco.jpg",
     },
     {
       id: "jugo-natural",
@@ -128,6 +141,7 @@ window.DATOS = {
       categoria: "frias",
       descripcion: "Naranja, mango o guayaba, según la temporada.",
       precio: 250,
+      imagen: "docs/productos/jugo-natural.jpg",
     },
     {
       id: "limonada",
@@ -135,6 +149,7 @@ window.DATOS = {
       categoria: "frias",
       descripcion: "Fría, con hielo y hierbabuena fresca.",
       precio: 200,
+      imagen: "docs/productos/limonada.jpg",
     },
     {
       id: "refresco",
@@ -142,6 +157,7 @@ window.DATOS = {
       categoria: "frias",
       descripcion: "Cola, naranja o limón. Siempre bien frío.",
       precio: 350,
+      imagen: "docs/productos/refresco.jpg",
     },
     {
       id: "malta",
@@ -149,6 +165,7 @@ window.DATOS = {
       categoria: "frias",
       descripcion: "Botella de 330 ml.",
       precio: 180,
+      imagen: "docs/productos/malta.jpg",
     },
   ],
 };

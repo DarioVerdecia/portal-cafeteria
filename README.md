@@ -23,9 +23,12 @@ aplicación se explica en `app/README.md`.
   cualquier tamaño y hereda el color del tema.
 - **Carta interactiva**: 17 productos cargados desde `datos.js`, con filtros por
   categoría y búsqueda que ignora tildes y mayúsculas.
-- **Tarjetas horizontales**: cada producto muestra su glifo de categoría, nombre,
-  descripción, precio y un botón para añadirlo. Admiten una foto opcional mediante el
-  campo `imagen` (las fotos quedan pendientes).
+- **Tarjetas con foto**: cada producto muestra su fotografía, nombre, descripción,
+  precio y un botón para añadirlo. Las 17 fotos son cuadradas y, si alguna falta o no
+  carga, la tarjeta vuelve al glifo de su categoría.
+- **Fotos con atribución**: las imágenes provienen de bancos libres (Wikimedia Commons
+  y Rawpixel). Sus autores, licencias y enlaces están en `creditos.html`, enlazada
+  desde el pie del sitio.
 - **Carrito de pedido**: añadir, cambiar cantidades y quitar productos. El contenido
   se guarda en `localStorage`, así que sobrevive a una recarga o a cerrar el navegador.
   Si está vacío, un botón lleva directo a la carta.
@@ -60,9 +63,12 @@ portal-cafeteria/
 ├── style.css           estilos, temas claro/oscuro y diseño adaptable
 ├── datos.js            negocio, categorías y productos  ← se edita para cada cliente
 ├── script.js           carta interactiva, carrito y pedido
+├── creditos.html       autoría y licencias de las fotos de la carta
 ├── .nojekyll           evita que GitHub Pages procese el sitio con Jekyll
 ├── app/                aplicación con servidor (Flask + SQLite)
-└── docs/capturas/      imágenes usadas en este README
+└── docs/
+    ├── capturas/       imágenes usadas en este README
+    └── productos/      fotos de la carta y sus fuentes
 ```
 
 ## Cómo ejecutarlo
@@ -84,7 +90,9 @@ Todo el contenido editable está en `datos.js`:
   (dirección de la aplicación; vacía para pedir por WhatsApp).
 - `categorias`: las secciones de la carta.
 - `productos`: nombre, categoría, descripción, precio, etiqueta opcional y una ruta de
-  imagen opcional.
+  imagen opcional. Las fotos van en `docs/productos/`, deben ser cuadradas y de al menos
+  200 × 200 píxeles. Al cambiar una, conviene actualizar `docs/productos/fuentes.json` y
+  `creditos.html` con su autoría y licencia.
 
 El precio se escribe como número (`300`) y el sitio lo muestra formateado en pesos
 cubanos. Para cambiar los textos de la portada, los servicios o el horario se edita
@@ -111,7 +119,6 @@ pasarela de pagos ni servicio de correo, dos cosas difíciles de contratar desde
 
 ## Próximas mejoras
 
-- Galería de fotos de los productos (las imágenes no están incluidas).
 - Mantener sincronizadas las dos cartas (`datos.js` y la base de la aplicación)
   cuando cambien precios o productos; hoy son copias separadas a propósito.
 - Pasarela de pago, cuando el cliente tenga una cuenta que funcione desde su país.
