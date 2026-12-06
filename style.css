@@ -1708,6 +1708,13 @@ a.dato-fuerte:hover {
     border-radius: 999px;
     padding: 0.32rem;
     animation: entrarRailAbajo 640ms var(--curva) 320ms backwards;
+    transition: opacity 180ms ease, transform 280ms var(--curva);
+  }
+
+  .rail.rail-oculto {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(50%) translateY(150%);
   }
 
   .rail-etiqueta {

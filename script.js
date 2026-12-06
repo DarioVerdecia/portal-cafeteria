@@ -966,6 +966,60 @@
     actualizar();
   }
 
+  // En pantallas estrechas la barra flotante vive abajo, centrada. Cuando los
+  // filtros de la carta pasan por debajo de ella, la barra se aparta para no
+  // taparlos; vuelve en cuanto dejan de solaparse.
+  function vigilarRail() {
+    var rail = document.querySelector(".rail");
+    var filtros = document.getElementById("filtros");
+    if (!rail || !filtros) return;
+
+    var movil = window.matchMedia("(max-width: 640px)");
+
+    var revisar = function () {
+      // Si el foco llegó con el teclado, la barra se queda visible para no
+      // ocultar el control que se está usando; con el puntero, puede apartarse.
+      var focoEnRail = rail.contains(document.activeElement);
+      var focoVisible = false;
+      if (focoEnRail) {
+        try {
+          focoVisible = document.activeElement.matches(":focus-visible");
+        } catch (error) {
+          focoVisible = true;
+        }
+      }
+
+      if (!movil.matches || (focoEnRail && focoVisible)) {
+        rail.classList.remove("rail-oculto");
+        return;
+      }
+
+      // Se mide la posición de reposo de la barra, no la animada: cuando está
+      // oculta se ha desplazado hacia abajo y su caja real ya no solapa.
+      var estiloRail = window.getComputedStyle(rail);
+      var margenAbajo = parseFloat(estiloRail.bottom) || 0;
+      var railArriba = window.innerHeight - margenAbajo - rail.offsetHeight;
+      var railAbajo = window.innerHeight - margenAbajo;
+      var railIzquierda = (window.innerWidth - rail.offsetWidth) / 2;
+      var railDerecha = railIzquierda + rail.offsetWidth;
+
+      var cajaFiltros = filtros.getBoundingClientRect();
+      var margen = 8;
+      var solapa =
+        cajaFiltros.bottom > railArriba - margen &&
+        cajaFiltros.top < railAbajo + margen &&
+        cajaFiltros.right > railIzquierda &&
+        cajaFiltros.left < railDerecha;
+
+      rail.classList.toggle("rail-oculto", solapa);
+    };
+
+    window.addEventListener("scroll", revisar, { passive: true });
+    window.addEventListener("resize", revisar, { passive: true });
+    movil.addEventListener("change", revisar);
+    revisar();
+  }
+
   /* ---------- Arranque ---------- */
 
   function iniciar() {
@@ -980,6 +1034,7 @@
     pintarHorario();
     prepararRevelados();
     vigilarCabecera();
+    vigilarRail();
     prepararEnlaces();
 
     if (elementos.anio) {
