@@ -2,18 +2,18 @@
   {
     "producto": "espresso",
     "archivo": "docs/productos/espresso.jpg",
-    "titulo": "Gray espresso cup with amaretto 1.jpg",
-    "autor": "Friedrich Haag",
-    "licencia": "CC BY-SA 4.0",
-    "origen": "https://commons.wikimedia.org/wiki/File:Gray_espresso_cup_with_amaretto_1.jpg"
+    "titulo": "Free espresso cup top view",
+    "autor": "",
+    "licencia": "CC0 1.0",
+    "origen": "https://www.rawpixel.com/image/5927734/photo-image-public-domain-wooden-coffee"
   },
   {
     "producto": "cafe-con-leche",
     "archivo": "docs/productos/cafe-con-leche.jpg",
-    "titulo": "Glass of Coffee Latte with Pastry (1).jpg",
-    "autor": "Jonatan Svensson Glad",
-    "licencia": "CC BY-SA 4.0",
-    "origen": "https://commons.wikimedia.org/wiki/File:Glass_of_Coffee_Latte_with_Pastry_(1).jpg"
+    "titulo": "Coffee Cup",
+    "autor": "phatonlaphat thongsriphong",
+    "licencia": "CC0 1.0",
+    "origen": "https://stocksnap.io/photo/coffee-cup-CQQMILRZPU"
   },
   {
     "producto": "capuchino",
@@ -34,34 +34,34 @@
   {
     "producto": "chocolate",
     "archivo": "docs/productos/chocolate.jpg",
-    "titulo": "Hot Chocolate with Cinnamon (40792838441).jpg",
-    "autor": "Theo Crazzolara",
-    "licencia": "CC BY 2.0",
-    "origen": "https://commons.wikimedia.org/wiki/File:Hot_Chocolate_with_Cinnamon_(40792838441).jpg"
+    "titulo": "Hot Chocolate",
+    "autor": "Tohm Brigitte",
+    "licencia": "CC0 1.0",
+    "origen": "https://stocksnap.io/photo/hot-chocolate-TKMJJ9D81G"
   },
   {
     "producto": "pan-tortilla",
     "archivo": "docs/productos/pan-tortilla.jpg",
-    "titulo": "Tortilla de patata - San Sebastián.jpg",
-    "autor": "Kent Wang",
-    "licencia": "CC BY-SA 2.0",
-    "origen": "https://commons.wikimedia.org/wiki/File:Tortilla_de_patata_-_San_Sebastián.jpg"
+    "titulo": "Homemade baguette",
+    "autor": "Jakub Kapusnak",
+    "licencia": "CC0 1.0",
+    "origen": "https://www.rawpixel.com/image/448097/free-photo-image-sandwich-breakfast-food"
   },
   {
     "producto": "sandwich-mixto",
     "archivo": "docs/productos/sandwich-mixto.jpg",
-    "titulo": "Sandwich Mixto 02.jpg",
-    "autor": "User:Tamorlan",
-    "licencia": "CC BY-SA 3.0",
-    "origen": "https://commons.wikimedia.org/wiki/File:Sandwich_Mixto_02.jpg"
+    "titulo": "",
+    "autor": "",
+    "licencia": "CC0 1.0",
+    "origen": "https://www.rawpixel.com/image/5942298/free-public-domain-cc0-photo"
   },
   {
     "producto": "tostada",
     "archivo": "docs/productos/tostada.jpg",
-    "titulo": "A French Toast with Fruit jam and butter.jpg",
-    "autor": "Peachyeung316",
-    "licencia": "CC BY-SA 4.0",
-    "origen": "https://commons.wikimedia.org/wiki/File:A_French_Toast_with_Fruit_jam_and_butter.jpg"
+    "titulo": "Strawberry jam toasties",
+    "autor": "",
+    "licencia": "CC0 1.0",
+    "origen": "https://www.rawpixel.com/image/3297310/free-photo-image-strawberry-pie-breakfast-toast-jam"
   },
   {
     "producto": "huevos-fritos",
@@ -82,10 +82,10 @@
   {
     "producto": "dulce-dia",
     "archivo": "docs/productos/dulce-dia.jpg",
-    "titulo": "2018-12-20-Turkish pastry with cream filling-1253.jpg",
-    "autor": "Superbass",
-    "licencia": "CC BY-SA 4.0",
-    "origen": "https://commons.wikimedia.org/wiki/File:2018-12-20-Turkish_pastry_with_cream_filling-1253.jpg"
+    "titulo": "Carrot Cake",
+    "autor": "Lisa Fotios",
+    "licencia": "CC0 1.0",
+    "origen": "https://stocksnap.io/photo/carrot-cake-A48UPBB6XM"
   },
   {
     "producto": "tarta-queso",
@@ -98,34 +98,34 @@
   {
     "producto": "flan-coco",
     "archivo": "docs/productos/flan-coco.jpg",
-    "titulo": "Coconut Flan.jpg",
-    "autor": "norwichnuts",
-    "licencia": "CC BY 2.0",
-    "origen": "https://commons.wikimedia.org/wiki/File:Coconut_Flan.jpg"
+    "titulo": "Brazilian style caramel pudding dessert",
+    "autor": "",
+    "licencia": "CC0 1.0",
+    "origen": "https://www.rawpixel.com/image/5927564/photo-image-public-domain-food-free"
   },
   {
     "producto": "jugo-natural",
     "archivo": "docs/productos/jugo-natural.jpg",
-    "titulo": "Glass of Fresh Orange Juice.jpg",
-    "autor": "Rebeloasisx",
-    "licencia": "CC BY-SA 4.0",
-    "origen": "https://commons.wikimedia.org/wiki/File:Glass_of_Fresh_Orange_Juice.jpg"
+    "titulo": "Two glasses of fresh orange juice on a kitchen counter.",
+    "autor": "Dilip Modhavadiya",
+    "licencia": "CC0 1.0",
+    "origen": "https://wordpress.org/photos/photo/1996a70dcc/"
   },
   {
     "producto": "limonada",
     "archivo": "docs/productos/limonada.jpg",
-    "titulo": "Homemade Mint Lemonade,Bangladesh.jpg",
-    "autor": "Evening42",
-    "licencia": "CC BY-SA 4.0",
-    "origen": "https://commons.wikimedia.org/wiki/File:Homemade_Mint_Lemonade,Bangladesh.jpg"
+    "titulo": "stocks-3558",
+    "autor": "Artem Beliaikin",
+    "licencia": "CC0 1.0",
+    "origen": "https://www.flickr.com/photos/157635012@N07/44997490262"
   },
   {
     "producto": "refresco",
     "archivo": "docs/productos/refresco.jpg",
-    "titulo": "Can of Diet Sierra Mist lemon-lime soda, 2011.jpg",
-    "autor": "DimiTalen",
-    "licencia": "CC0",
-    "origen": "https://commons.wikimedia.org/wiki/File:Can_of_Diet_Sierra_Mist_lemon-lime_soda,_2011.jpg"
+    "titulo": "Glass cola",
+    "autor": "pic_p_ter",
+    "licencia": "Public domain",
+    "origen": "https://commons.wikimedia.org/wiki/File:Glass_cola.jpg"
   },
   {
     "producto": "malta",

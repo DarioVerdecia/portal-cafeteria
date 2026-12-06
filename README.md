@@ -26,9 +26,9 @@ aplicación se explica en `app/README.md`.
 - **Tarjetas con foto**: cada producto muestra su fotografía, nombre, descripción,
   precio y un botón para añadirlo. Las 17 fotos son cuadradas y, si alguna falta o no
   carga, la tarjeta vuelve al glifo de su categoría.
-- **Fotos con atribución**: las imágenes provienen de bancos libres (Wikimedia Commons
-  y Rawpixel). Sus autores, licencias y enlaces están en `creditos.html`, enlazada
-  desde el pie del sitio.
+- **Fotos de uso libre**: las imágenes provienen de bancos con licencia CC0 o de
+  dominio público (Wikimedia Commons, Rawpixel, StockSnap, WordPress Photos y Flickr).
+  No exigen atribución; su procedencia queda anotada en `docs/productos/fuentes.json`.
 - **Carrito de pedido**: añadir, cambiar cantidades y quitar productos. El contenido
   se guarda en `localStorage`, así que sobrevive a una recarga o a cerrar el navegador.
   Si está vacío, un botón lleva directo a la carta.
@@ -63,7 +63,6 @@ portal-cafeteria/
 ├── style.css           estilos, temas claro/oscuro y diseño adaptable
 ├── datos.js            negocio, categorías y productos  ← se edita para cada cliente
 ├── script.js           carta interactiva, carrito y pedido
-├── creditos.html       autoría y licencias de las fotos de la carta
 ├── .nojekyll           evita que GitHub Pages procese el sitio con Jekyll
 ├── app/                aplicación con servidor (Flask + SQLite)
 └── docs/
@@ -91,8 +90,8 @@ Todo el contenido editable está en `datos.js`:
 - `categorias`: las secciones de la carta.
 - `productos`: nombre, categoría, descripción, precio, etiqueta opcional y una ruta de
   imagen opcional. Las fotos van en `docs/productos/`, deben ser cuadradas y de al menos
-  200 × 200 píxeles. Al cambiar una, conviene actualizar `docs/productos/fuentes.json` y
-  `creditos.html` con su autoría y licencia.
+  200 × 200 píxeles. Al cambiar una, conviene actualizar `docs/productos/fuentes.json`
+  con su procedencia y licencia.
 
 El precio se escribe como número (`300`) y el sitio lo muestra formateado en pesos
 cubanos. Para cambiar los textos de la portada, los servicios o el horario se edita
